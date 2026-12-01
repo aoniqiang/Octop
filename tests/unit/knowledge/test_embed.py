@@ -43,9 +43,9 @@ def test_remote_embedding_routes_to_provider_embeddings_endpoint(monkeypatch) ->
 
     monkeypatch.setattr(embed.httpx, "Client", lambda **_kwargs: Client())
 
-    assert embed.embed_knowledge_texts(services, ["hello"]) == [[1.0, 2.0]]
+    assert embed.embed_knowledge_texts(services, ["hello"], user="7") == [[1.0, 2.0]]
     assert captured["url"] == "https://example.test/v1/embeddings"
-    assert captured["json"] == {"model": "embed-1", "input": ["hello"]}
+    assert captured["json"] == {"model": "embed-1", "input": ["hello"], "user": "7"}
     assert captured["headers"]["Authorization"] == "Bearer secret"
 
 

@@ -14,8 +14,19 @@ from octop.infra.agents.providers.probe import provider_headers
 _KNOWLEDGE_EMBEDDING_BATCH_LIMIT = 20
 
 
-def embed_knowledge_texts(services: Any, texts: list[str]) -> list[list[float]]:
-    """Embed texts through the selected knowledge embedding backend."""
+def embed_knowledge_texts(
+    services: Any,
+    texts: list[str],
+    *,
+    user: str | None = None,
+) -> list[list[float]]:
+    """Embed texts through the selected knowledge embedding backend.
+
+    ``user`` is forwarded to remote OpenAI-compatible backends (e.g. LiteLLM
+    end-user attribution). Local ONNX ignores it. Indexing jobs may pass a
+    placeholder such as ``kb-job``; query-time retrieval should pass the Octop
+    user id when available.
+    """
     settings = services.settings_repo
     backend = (settings.get("knowledge_embedding_backend") or "onnx").strip().lower()
     model = (settings.get("knowledge_embedding_model") or "").strip()
@@ -35,7 +46,14 @@ def embed_knowledge_texts(services: Any, texts: list[str]) -> list[list[float]]:
     if extra:
         headers.update(extra)
     with httpx.Client(timeout=60.0) as client:
-        return _embed_remote_batched(client, provider.base_url.rstrip("/"), headers, model, texts)
+        return _embed_remote_batched(
+            client,
+            provider.base_url.rstrip("/"),
+            headers,
+            model,
+            texts,
+            user=user,
+        )
 
 
 def _embed_remote_batched(
@@ -44,6 +62,8 @@ def _embed_remote_batched(
     headers: dict[str, str],
     model: str,
     texts: list[str],
+    *,
+    user: str | None = None,
 ) -> list[list[float]]:
     """Request a remote embedding API in <=batch-limit slices.
 
@@ -55,10 +75,13 @@ def _embed_remote_batched(
     out: list[list[float]] = []
     for start in range(0, len(texts), _KNOWLEDGE_EMBEDDING_BATCH_LIMIT):
         batch = texts[start : start + _KNOWLEDGE_EMBEDDING_BATCH_LIMIT]
+        body: dict[str, Any] = {"model": model, "input": batch}
+        if user:
+            body["user"] = user
         response = client.post(
             f"{base}/embeddings",
             headers=headers,
-            json={"model": model, "input": batch},
+            json=body,
         )
         response.raise_for_status()
         data = response.json().get("data")

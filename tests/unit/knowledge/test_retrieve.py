@@ -53,8 +53,10 @@ def test_retrieve_context_filters_unreadable_knowledge_base(tmp_path, monkeypatc
     services.settings_repo.set("knowledge_embedding_model", "test-model")
     monkeypatch.setattr(retrieve_module, "assert_knowledge_usable", lambda *_args: None)
     monkeypatch.setattr(
-        retrieve_module, "embed_knowledge_texts", lambda _services, _texts: [[1.0, 0.0]]
-    )
+        retrieve_module,
+        "embed_knowledge_texts",
+        lambda _services, _texts, **_kwargs: [[1.0, 0.0]],
+        )
 
     context = asyncio.run(
         retrieve_module.retrieve_context(
@@ -143,8 +145,10 @@ def _graph_services(tmp_path, monkeypatch):  # type: ignore[no-untyped-def]
     )
     monkeypatch.setattr(retrieve_module, "assert_knowledge_usable", lambda *_args: None)
     monkeypatch.setattr(
-        retrieve_module, "embed_knowledge_texts", lambda _services, _texts: [[1.0, 0.0]]
-    )
+        retrieve_module,
+        "embed_knowledge_texts",
+        lambda _services, _texts, **_kwargs: [[1.0, 0.0]],
+        )
     return services, owner, base
 
 

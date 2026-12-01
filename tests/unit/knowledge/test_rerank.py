@@ -192,6 +192,12 @@ def test_scores_come_back_aligned_with_the_texts(monkeypatch: pytest.MonkeyPatch
         "top_n": 3,
     }
 
+    requests.clear()
+    rerank_scores(
+        _services(_enabled_settings()), "question", ["a", "b", "c"], user="9"
+    )
+    assert json.loads(requests[0].content)["user"] == "9"
+
 
 @pytest.mark.parametrize(
     "payload",
@@ -260,7 +266,9 @@ def _indexed_services(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[
     )
     monkeypatch.setattr(retrieve_module, "assert_knowledge_usable", lambda *_args: None)
     monkeypatch.setattr(
-        retrieve_module, "embed_knowledge_texts", lambda _services, _texts: [[1.0, 0.0]]
+        retrieve_module,
+        "embed_knowledge_texts",
+        lambda _services, _texts, **_kwargs: [[1.0, 0.0]],
     )
     return services, user, base.id
 
@@ -292,7 +300,9 @@ def test_retrieval_keeps_the_rerankers_pick(
     _enable(services)
     seen: list[list[str]] = []
 
-    def scores(_services: Any, _query: str, texts: list[str]) -> list[float]:
+    def scores(
+        _services: Any, _query: str, texts: list[str], **_kwargs: Any
+    ) -> list[float]:
         seen.append(texts)
         return [0.1 if text != "answers the question" else 0.9 for text in texts]
 
@@ -312,7 +322,7 @@ def test_retrieval_falls_back_to_vector_order_when_rerank_fails(
     services, user, base_id = _indexed_services(tmp_path, monkeypatch)
     _enable(services)
 
-    def boom(*_args: Any) -> list[float]:
+    def boom(*_args: Any, **_kwargs: Any) -> list[float]:
         raise httpx.ConnectError("provider is down")
 
     monkeypatch.setattr(retrieve_module, "rerank_scores", boom)

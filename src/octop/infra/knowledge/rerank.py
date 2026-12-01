@@ -92,11 +92,17 @@ def candidate_count(k: int) -> int:
     return max(k, min(max(k * _CANDIDATE_MULTIPLIER, _MIN_CANDIDATES), _MAX_CANDIDATES))
 
 
-def rerank_scores(services: Any, query: str, texts: list[str]) -> list[float] | None:
+def rerank_scores(
+    services: Any,
+    query: str,
+    texts: list[str],
+    *,
+    user: str | None = None,
+) -> list[float] | None:
     """Relevance score per text, aligned with ``texts``; None when reranking is off.
 
     Raises when the provider call fails, so the caller can fall back to the
-    vector order and say why.
+    vector order and say why. ``user`` is forwarded for LiteLLM end-user spend.
     """
     capability = get_rerank_capability(services.settings_repo.get, services.provider_repo)
     if not capability["usable"] or not texts:
@@ -110,16 +116,19 @@ def rerank_scores(services: Any, query: str, texts: list[str]) -> list[float] | 
     )
     if extra:
         headers.update(extra)
+    body: dict[str, Any] = {
+        "model": capability["model"],
+        "query": query,
+        "documents": texts,
+        "top_n": len(texts),
+    }
+    if user:
+        body["user"] = user
     with httpx.Client(timeout=_TIMEOUT_SEC) as client:
         response = client.post(
             f"{provider.base_url.rstrip('/')}/rerank",
             headers=headers,
-            json={
-                "model": capability["model"],
-                "query": query,
-                "documents": texts,
-                "top_n": len(texts),
-            },
+            json=body,
         )
     response.raise_for_status()
     return _parse_scores(response.json(), len(texts))

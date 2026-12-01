@@ -5033,6 +5033,7 @@ class AgentManager:
         from octop.infra.agents.middleware.team_file_target import TeamFileTargetMiddleware
         from octop.infra.agents.middleware.thread_artifacts import ThreadArtifactsMiddleware
         from octop.infra.agents.middleware.token_quota import TokenQuotaMiddleware
+        from octop.infra.agents.middleware.upstream_user import UpstreamUserMiddleware
         from octop.infra.agents.middleware.workspace_image import (
             WorkspaceImageMaterializeMiddleware,
         )
@@ -5042,6 +5043,7 @@ class AgentManager:
         # BinaryReadGuard stays Octop-specific (inbound/attachment product policy).
         # ThreadArtifacts writes workspace paths onto threads after successful tools.
         # WorkspaceImageMaterialize expands path-only vision refs at model-call time.
+        # UpstreamUser copies configurable.user into OpenAI/LiteLLM body ``user``.
         # OctopUiOffload stays innermost so every outer middleware observes the
         # slimmed content consistently; it only touches octop_ui plugin envelopes,
         # disjoint from the file-tool results ThreadArtifacts cares about.
@@ -5051,6 +5053,7 @@ class AgentManager:
                 policy_repo=self._repos.user_policy_repo,
                 usage_repo=self._repos.usage_repo,
             ),
+            UpstreamUserMiddleware(),
             ReasoningRequestMiddleware(),
             TeamDispatchBriefingMiddleware(),
             TeamFileTargetMiddleware(agent_id=row.agent_id, lookup=self.get_agent),
