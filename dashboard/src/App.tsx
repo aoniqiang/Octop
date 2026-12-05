@@ -33,6 +33,7 @@ import { LayoutModeProvider } from "./context/LayoutModeContext";
 import { VoiceOutputProvider } from "./context/VoiceOutputContext";
 import { useIsMobile } from "./hooks/useIsMobile";
 import { useUnauthorizedRedirect } from "./hooks/useUnauthorizedRedirect";
+import { brand } from "./brand.config";
 import { brandTokensFor } from "./styles/themePalettes";
 import "./styles/theme-vars.css";
 import "./styles/layout.css";
@@ -65,7 +66,7 @@ function ThemedApp() {
 
   // Set document title based on current language
   useEffect(() => {
-    document.title = t("app.pageTitle");
+    document.title = t("app.pageTitle", brand.pageTitle);
   }, [t]);
 
   // Black primary derives controlOutline ≈ rgba(0,0,0,0.75) at 2px, which reads as

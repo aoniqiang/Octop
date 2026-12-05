@@ -13,6 +13,7 @@ import type {
 } from "react";
 import { Alert, Button, Select, Space, Spin, Tooltip } from "antd";
 import { message } from "@/utils/antdMessage";
+import { brand } from "../../../brand.config";
 import {
   Bot,
   Camera,
@@ -725,7 +726,7 @@ export default function RemoteAndroidPage({
       const url = canvas.toDataURL("image/png");
       const a = document.createElement("a");
       a.href = url;
-      a.download = `octop-phone-${device || "screen"}-${Date.now()}.png`;
+      a.download = `${brand.exports.phoneScreenshotPrefix}-${device || "screen"}-${Date.now()}.png`;
       a.click();
     } catch {
       message.error(t("remoteAndroid.screenshotFailed", "Screenshot failed"));

@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 
+import { brand } from "../../brand.config";
 import { useTheme } from "../../context/ThemeContext";
 import { publicUrl } from "../../utils/publicUrl";
 import OctopSpinner from "../OctopSpinner";
@@ -32,7 +33,12 @@ export default function BrandLoading({ label, viewport }: BrandLoadingProps) {
       aria-live="polite"
     >
       <div className={styles.stack}>
-        <img className={styles.logo} src={logoSrc} alt="Octop" height={72} />
+        <img
+          className={styles.logo}
+          src={logoSrc}
+          alt={brand.logoAlt}
+          height={72}
+        />
         <p className={styles.status}>
           <OctopSpinner />
           <span>{label ?? t("common.loading")}</span>

@@ -31,6 +31,7 @@ import {
   railShortcutLabel,
 } from "../utils/railShortcuts";
 import { preferencesApi } from "../api/modules/preferences";
+import { brand as appBrand } from "../brand.config";
 import { publicUrl } from "../utils/publicUrl";
 import {
   COLLAPSED_WIDTH,
@@ -521,7 +522,7 @@ export default function Sidebar({
     <>
       <img
         src={isRailCollapsed ? publicUrl("logo_mark.svg") : wordmarkSrc}
-        alt="Octop"
+        alt={appBrand.logoAlt}
         className={isRailCollapsed ? styles.brandMarkCollapsed : undefined}
         style={{
           height: isRailCollapsed ? 26 : isMobile ? 38 : 36,

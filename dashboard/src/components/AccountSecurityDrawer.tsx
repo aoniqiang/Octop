@@ -12,6 +12,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import cx from "classnames";
 import { message } from "@/utils/antdMessage";
+import { brand } from "../brand.config";
 import {
   authApi,
   type MfaPasskeyInfo,
@@ -847,7 +848,7 @@ export default function AccountSecurityDrawer({
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement("a");
                 a.href = url;
-                a.download = "octop-recovery-codes.txt";
+                a.download = brand.exports.recoveryCodes;
                 a.click();
                 URL.revokeObjectURL(url);
               }}

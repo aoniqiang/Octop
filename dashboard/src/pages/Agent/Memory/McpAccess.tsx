@@ -44,15 +44,15 @@ import { useServerTimezone } from "../../../hooks/useServerTimezone";
 import { message } from "@/utils/antdMessage";
 import { copyText } from "../../../utils/copyText";
 import { formatServerIsoDateTime } from "../../../utils/formatMessageTime";
+import { brand } from "../../../brand.config";
 import CodexModelSetup from "./CodexModelSetup";
 import styles from "./MemorySettings.module.less";
 
 /** Public setup guide for the clients this tab issues tokens to. */
-// The installer entry point and the Python package it fetches must use the same revision.
+// Soft white-label: URLs come from brand.config (empty = hide remote installer/docs).
 const CODEX_HARNESS_REF = "v1.0.8";
-const MCP_INSTALL_BASE_URL = `https://raw.githubusercontent.com/TencentCloud/octop-memory/${CODEX_HARNESS_REF}/plugins/harness`;
-
-const MCP_SETUP_DOCS_URL = `https://github.com/TencentCloud/octop-memory/blob/${CODEX_HARNESS_REF}/plugins/harness/AI-SETUP.md`;
+const MCP_INSTALL_BASE_URL: string = brand.links.memoryInstallBase;
+const MCP_SETUP_DOCS_URL: string = brand.links.memoryDocs;
 
 interface CreateFormValues {
   name: string;
@@ -340,20 +340,28 @@ export default function McpAccess() {
     );
 
   const buildInstallScript = (mcpUrl?: string) => {
+    if (!MCP_INSTALL_BASE_URL) {
+      return t(
+        "memory.mcp.installerUnavailable",
+        "外部安装脚本未配置。请联系管理员获取本机 Memory MCP 安装方式。",
+      );
+    }
     const endpoint = mcpEndpoint(mcpUrl).replaceAll("'", "'\\''");
-    return `bash -c 'set -e; installer=$(curl -fsSL "$1"); IFS= read -rs -p "Token: " OCTOP_MEMORY_TOKEN </dev/tty; printf "\\n" >/dev/tty; export OCTOP_MEMORY_TOKEN OCTOP_MEMORY_REF="$2"; exec sh -c "$installer" sh --url "$3"' octop '${MCP_INSTALL_BASE_URL}/install.sh' '${CODEX_HARNESS_REF}' '${endpoint}'`;
+    return `bash -c 'set -e; installer=$(curl -fsSL "$1"); IFS= read -rs -p "Token: " OCTOP_MEMORY_TOKEN </dev/tty; printf "\\n" >/dev/tty; export OCTOP_MEMORY_TOKEN OCTOP_MEMORY_REF="$2"; exec sh -c "$installer" sh --url "$3"' app '${MCP_INSTALL_BASE_URL}/install.sh' '${CODEX_HARNESS_REF}' '${endpoint}'`;
   };
 
   const buildAiPrompt = (mcpUrl?: string) =>
     [
-      MCP_SETUP_DOCS_URL,
-      `OCTOP_URL=${mcpEndpoint(mcpUrl)}`,
+      MCP_SETUP_DOCS_URL || undefined,
+      `MCP_URL=${mcpEndpoint(mcpUrl)}`,
       t(
         "memory.sharing.localTokenHint",
         "请让我在本机输入 Token，并避免在对话中粘贴凭据。",
       ),
       "安装后按文档里的验证步骤检查召回与上报，并把结果告诉我。",
-    ].join("\n");
+    ]
+      .filter(Boolean)
+      .join("\n");
 
   const syncWheel = import.meta.env.VITE_CODEX_HARNESS_WHEEL as
     | string
@@ -362,26 +370,31 @@ export default function McpAccess() {
     [
       t(
         "memory.mcp.codexPromptIntro",
-        "请帮我在本机为 Codex 接入 Octop Memory，使用 MCP 地址 {{endpoint}}。",
+        "请帮我在本机为 Codex 接入 Memory，使用 MCP 地址 {{endpoint}}。",
         { endpoint: mcpEndpoint(token.mcp_url) },
       ),
       syncWheel
         ? t(
             "memory.mcp.codexSyncInstaller",
-            "在临时 Python 环境安装此实例提供的安装包 {{wheel}}。运行 octop-memory-harness install --url {{endpoint}} --terminals codex，沿用当前安装范围。",
+            "在临时 Python 环境安装此实例提供的安装包 {{wheel}}。运行 memory-harness install --url {{endpoint}} --terminals codex，沿用当前安装范围。",
             {
               wheel: new URL(syncWheel, origin).href,
               endpoint: mcpEndpoint(token.mcp_url),
             },
           )
-        : t(
-            "memory.mcp.codexPromptInstall",
-            "下载并检查官方安装脚本后执行安装。macOS / Linux 使用 {{shellInstaller}}，传入 --url 和 --terminals codex。Windows PowerShell 使用 {{windowsInstaller}}，传入 -Url 和 -Terminals codex。",
-            {
-              shellInstaller: `${MCP_INSTALL_BASE_URL}/install.sh`,
-              windowsInstaller: `${MCP_INSTALL_BASE_URL}/install.ps1`,
-            },
-          ),
+        : MCP_INSTALL_BASE_URL
+          ? t(
+              "memory.mcp.codexPromptInstall",
+              "下载并检查官方安装脚本后执行安装。macOS / Linux 使用 {{shellInstaller}}，传入 --url 和 --terminals codex。Windows PowerShell 使用 {{windowsInstaller}}，传入 -Url 和 -Terminals codex。",
+              {
+                shellInstaller: `${MCP_INSTALL_BASE_URL}/install.sh`,
+                windowsInstaller: `${MCP_INSTALL_BASE_URL}/install.ps1`,
+              },
+            )
+          : t(
+              "memory.mcp.installerUnavailable",
+              "外部安装脚本未配置。请联系管理员获取本机 Memory MCP 安装方式。",
+            ),
       !syncWheel &&
         t(
           "memory.mcp.codexInstallerRef",
@@ -771,15 +784,17 @@ export default function McpAccess() {
                     : "<memory-service>/mcp/"),
               },
             )}
-            <Typography.Link
-              type="secondary"
-              href={MCP_SETUP_DOCS_URL}
-              target="_blank"
-              rel="noreferrer"
-              style={{ marginLeft: 8, fontSize: 12 }}
-            >
-              {t("memory.mcp.docsLink", "接入说明")}
-            </Typography.Link>
+            {MCP_SETUP_DOCS_URL ? (
+              <Typography.Link
+                type="secondary"
+                href={MCP_SETUP_DOCS_URL}
+                target="_blank"
+                rel="noreferrer"
+                style={{ marginLeft: 8, fontSize: 12 }}
+              >
+                {t("memory.mcp.docsLink", "接入说明")}
+              </Typography.Link>
+            ) : null}
           </p>
         </div>
         <Button

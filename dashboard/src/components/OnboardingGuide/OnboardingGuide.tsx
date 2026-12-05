@@ -28,7 +28,11 @@ import { preferencesApi } from "../../api/modules/preferences";
 import { useCurrentUser } from "../../hooks/useCurrentUser";
 import { useIsMobile } from "../../hooks/useIsMobile";
 import { navAllowed } from "../../utils/permissions";
-import { publicUrl } from "../../utils/publicUrl";
+import {
+  MASCOT_PEEK_SRC,
+  resolvePublicAsset,
+} from "../../assets/mascot";
+import { brand } from "../../brand.config";
 import {
   buildOnboardingSteps,
   type OnboardingStep,
@@ -199,12 +203,18 @@ export default function OnboardingGuide({
         className={styles.modal}
       >
         <div className={styles.intro}>
-          <img
-            src={publicUrl("octop-mascot-peek.webp")}
-            alt=""
-            className={styles.mascot}
-            draggable={false}
-          />
+          {MASCOT_PEEK_SRC ? (
+            <img
+              src={resolvePublicAsset(MASCOT_PEEK_SRC)}
+              alt=""
+              className={styles.mascot}
+              draggable={false}
+            />
+          ) : (
+            <div className={styles.mascot} aria-hidden>
+              {brand.name}
+            </div>
+          )}
           <h3 className={styles.heroTitle}>{t("onboarding.intro.title")}</h3>
           <p className={styles.heroText}>{t("onboarding.intro.body")}</p>
           <ul className={styles.conceptGrid}>

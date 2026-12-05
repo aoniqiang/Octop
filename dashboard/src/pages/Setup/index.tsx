@@ -12,6 +12,7 @@ import { preferencesApi } from "../../api/modules/preferences";
 import BootOfflinePanel from "../../components/BootOfflinePanel";
 import { useTheme } from "../../context/ThemeContext";
 import { isNetworkFetchError } from "../../utils/networkError";
+import { brand } from "../../brand.config";
 import { publicUrl } from "../../utils/publicUrl";
 import { isDesktopShell } from "../../utils/desktopBridge";
 import DatabaseStep from "./steps/DatabaseStep";
@@ -272,7 +273,7 @@ export default function SetupPage() {
                     ? publicUrl("logo_horizontal_white.png")
                     : publicUrl("logo_horizontal_dark.png")
                 }
-                alt="Octop"
+                alt={brand.logoAlt}
                 className={styles.wizardHeaderLogo}
               />
               <div className={styles.wizardHeaderBrandText}>

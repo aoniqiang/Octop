@@ -26,42 +26,42 @@ import {
 import { TabPanelHeader } from "./TabPanelHeader";
 import DesktopUpdatePanel from "./DesktopUpdatePanel";
 import { isDesktopShell } from "../../../utils/desktopBridge";
+import { brand } from "../../../brand.config";
 import styles from "./UpdateConfig.module.less";
 
-/** Shell snippets shown in the manual upgrade guide (commands are locale-agnostic). */
+/** Shell snippets shown in the manual upgrade guide (soft white-label). */
 const UPGRADE_GUIDE_CODE = {
-  installerUnix: `curl -fsSL https://download.octop.cloud/octop/scripts/install.sh | bash`,
-  installerWin: `irm https://download.octop.cloud/octop/scripts/install.ps1 | iex`,
-  cli: `octop update
-# or non-interactive:
-octop update --yes
-# pre-release (beta) requires --allow-prerelease:
-# octop update --allow-prerelease --yes`,
-  pip: `pip install -U octop
-# optional extras, e.g. browser automation:
-# pip install -U "octop[browser]"`,
-  source: `cd Octop
+  installerUnix: brand.links.download
+    ? `curl -fsSL ${brand.links.download} | bash`
+    : `# Installer URL not configured for ${brand.name}`,
+  installerWin: brand.links.download
+    ? `irm ${brand.links.download} | iex`
+    : `# Installer URL not configured for ${brand.name}`,
+  cli: `# Update ${brand.name} with your distribution's CLI, e.g.:
+# <cli> update
+# <cli> update --yes`,
+  pip: `# pip install -U <your-package>
+# optional extras depend on your distribution`,
+  source: `# From your ${brand.name} source checkout:
 git pull
 make build-frontend
 # or: cd dashboard && npm ci && npm run build && cd ..
-pip install -e .
-# with dev deps: make install  /  pip install -e ".[dev]"`,
+pip install -e .`,
   docker: `# Compose (from repo root; rebuild + recreate)
 docker compose -f docker/docker-compose.yml up -d --build
 
 # or rebuild the image then run with a persistent data volume
 bash docker/docker_build.sh
 docker run -d \\
-  --name octop \\
+  --name app \\
   -p 8088:8088 \\
-  -v octop-data:/data/.octop \\
+  -v app-data:/data/.app \\
   -e HOME=/data \\
-  octop:latest`,
+  app:latest`,
   restart: `# system service (systemd / launchd / Windows service)
-octop service restart
+# <cli> service restart
 
-# foreground process — stop the old process, then:
-octop run`,
+# foreground process — stop the old process, then start your service again`,
 } as const;
 
 type GuideMethodKey =

@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Octop",
-  "short_name": "Octop",
-  "description": "Smarter self-hosted AI assistant — multi-user, multi-agent",
+  "name": "【你的品牌名】",
+  "short_name": "【你的品牌名】",
+  "description": "Self-hosted AI assistant — multi-user, multi-agent",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

@@ -41,13 +41,13 @@ export default function ForgotPasswordModal({ open, onClose }: Props) {
         <p className={styles.help}>
           {t(
             "login.forgotPasswordHelp",
-            "Ask an administrator to reset it under Users. If you manage this host, run the command below on the machine where Octop is installed, using the same OS account that runs the service.",
+            "Ask an administrator to reset it under Users. If you manage this host, run the command below on the machine where 【你的品牌名】 is installed, using the same OS account that runs the service.",
           )}
         </p>
         <CopyCommand
           text={t(
             "login.forgotPasswordCommand",
-            "octop user passwd <username> --password <new-password>",
+            "<cli> user passwd <username> --password <new-password>",
           )}
         />
         <p className={styles.hint}>
@@ -85,7 +85,7 @@ function PlatformHelp({ platform }: { platform: Platform }) {
         <CopyCommand
           text={t(
             "login.forgotPasswordDockerCommand",
-            "docker exec -it <container> octop user passwd <username> --password <new-password>",
+            "docker exec -it <container> <cli> user passwd <username> --password <new-password>",
           )}
         />
       </div>
@@ -98,7 +98,7 @@ function PlatformHelp({ platform }: { platform: Platform }) {
         <p className={styles.note}>
           {t(
             "login.forgotPasswordWindows",
-            "Open PowerShell or Command Prompt, then run the command above. If octop is not found:",
+            "Open PowerShell or Command Prompt, then run the command above. If the CLI is not found, ask your administrator for the install path.",
           )}
         </p>
         <div className={styles.fallback}>
@@ -106,7 +106,7 @@ function PlatformHelp({ platform }: { platform: Platform }) {
           <CopyCommand
             text={t(
               "login.forgotPasswordWindowsPs",
-              '& "$env:USERPROFILE\\.octop\\bin\\octop.cmd" user passwd <username> --password <new-password>',
+              "& \"<install-dir>\\bin\\app.cmd\" user passwd <username> --password <new-password>",
             )}
           />
           <p className={styles.label}>
@@ -115,7 +115,7 @@ function PlatformHelp({ platform }: { platform: Platform }) {
           <CopyCommand
             text={t(
               "login.forgotPasswordWindowsCmd",
-              "%USERPROFILE%\\.octop\\bin\\octop.cmd user passwd <username> --password <new-password>",
+              "<install-dir>\\bin\\app.cmd user passwd <username> --password <new-password>",
             )}
           />
         </div>
@@ -129,17 +129,17 @@ function PlatformHelp({ platform }: { platform: Platform }) {
         {platform === "mac"
           ? t(
               "login.forgotPasswordMac",
-              "Open Terminal (Applications → Utilities → Terminal), then run the command above. If octop is not found:",
+              "Open Terminal (Applications → Utilities → Terminal), then run the command above. If the CLI is not found, ask your administrator for the install path.",
             )
           : t(
               "login.forgotPasswordLinux",
-              "Open Terminal, then run the command above. If octop is not found:",
+              "Open Terminal, then run the command above. If the CLI is not found, ask your administrator for the install path.",
             )}
       </p>
       <CopyCommand
         text={t(
           "login.forgotPasswordUnixPath",
-          "~/.octop/bin/octop user passwd <username> --password <new-password>",
+          "<install-dir>/bin/<cli> user passwd <username> --password <new-password>",
         )}
       />
     </div>

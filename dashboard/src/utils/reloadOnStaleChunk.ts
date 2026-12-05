@@ -81,7 +81,8 @@ export function tryReloadOnStaleChunk(error: unknown): boolean {
   }
 
   reloadScheduled = true;
-  console.warn("[Octop] Stale chunk detected; reloading once.", error);
+  // Soft white-label console tag (see brand.config).
+  console.warn("[App] Stale chunk detected; reloading once.", error);
   void bustServiceWorkerAndReload();
   return true;
 }

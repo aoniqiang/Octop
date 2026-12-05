@@ -121,7 +121,7 @@ export const CHANNEL_LABELS: Record<ChannelKey, string> = {
   telegram: "Telegram",
   dashboard: "控制台",
   agentchat: "AgentChat",
-  octopbot: "OctopBot",
+  octopbot: "AppBot",
 };
 
 export const CHANNEL_ICONS: Record<ChannelKey, string> = {
@@ -180,7 +180,7 @@ export const CHANNEL_URLS: Partial<Record<ChannelKey, string>> = {
   yuanbao: "https://yuanbao.tencent.com/bot",
   wecom: "https://work.weixin.qq.com/wework_admin/frame#/aiHelper/create",
   telegram: "https://t.me/BotFather",
-  octopbot: "https://octop.cloud.tencent.com",
+  octopbot: "", // soft white-label: no official channel help URL
 };
 
 /** A single field of a channel's config form. */

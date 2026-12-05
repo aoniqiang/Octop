@@ -1,18 +1,24 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { brand } from "../../../brand.config";
+import {
+  MASCOT_PEEK_SRC,
+  MASCOT_TYPE_SRC,
+  resolvePublicAsset,
+} from "../../../assets/mascot";
 import { useWelcomeQuickCardsLayout } from "../hooks/useWelcomeQuickCardsLayout";
 import WelcomeQuickCards, { WelcomeQuickCardProbe } from "./WelcomeQuickCards";
 import styles from "../index.module.less";
 
-// Animated WebP keeps alpha on Safari; VP9 WebM alpha is unreliable there.
-const MASCOT_PEEK = "/octop-mascot-peek.webp";
-const MASCOT_TYPE = "/octop-mascot-type.webp";
-const MASCOT_IMAGES = [MASCOT_PEEK, MASCOT_TYPE];
+// Soft white-label: mascot paths come from brand.config (may be empty).
+const MASCOT_IMAGES = [MASCOT_PEEK_SRC, MASCOT_TYPE_SRC]
+  .filter(Boolean)
+  .map((path) => resolvePublicAsset(path));
 
 function getRandomMascot(current?: string): string {
+  if (MASCOT_IMAGES.length === 0) return "";
   if (MASCOT_IMAGES.length <= 1) return MASCOT_IMAGES[0];
   let next = current;
-  // Avoid picking the same image twice in a row.
   while (next === current) {
     next = MASCOT_IMAGES[Math.floor(Math.random() * MASCOT_IMAGES.length)];
   }
@@ -47,7 +53,7 @@ export default function WelcomeScreen({
   isTeam = false,
 }: WelcomeScreenProps) {
   const { t } = useTranslation();
-  const [mascotSrc, setMascotSrc] = useState(MASCOT_PEEK);
+  const [mascotSrc, setMascotSrc] = useState(MASCOT_IMAGES[0] ?? "");
   const {
     welcomeRef,
     headingRef,
@@ -64,7 +70,7 @@ export default function WelcomeScreen({
     setMascotSrc((prev) => getRandomMascot(prev));
   };
 
-  const showMascot = !hideMascot && !autoHideMascot;
+  const showMascot = !hideMascot && !autoHideMascot && Boolean(mascotSrc);
 
   return (
     <div className={styles.welcome} ref={welcomeRef}>
@@ -80,7 +86,7 @@ export default function WelcomeScreen({
               role="button"
               tabIndex={0}
               title={t("chatWelcome.mascotSwitchHint")}
-              aria-label="Octop mascot"
+              aria-label={brand.mascotAriaLabel}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();

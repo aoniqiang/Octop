@@ -277,7 +277,7 @@ def test_inbound_default_display_name_prefers_username_octop() -> None:
             peer_username="alice",
             locale="zh",
         )
-        == "alice 的 Octop"
+        == "alice 的 【你的品牌名】"
     )
     assert (
         inbound_default_display_name(
@@ -287,7 +287,7 @@ def test_inbound_default_display_name_prefers_username_octop() -> None:
             peer_username="jubaoliang",
             locale="en",
         )
-        == "jubaoliang's Octop"
+        == "jubaoliang's 【你的品牌名】"
     )
     # Legacy IP auto-names (IPv4 / IPv6) refresh to the username label on reconnect.
     assert (
@@ -299,7 +299,7 @@ def test_inbound_default_display_name_prefers_username_octop() -> None:
             existing_name="203.0.113.8",
             locale="zh",
         )
-        == "alice 的 Octop"
+        == "alice 的 【你的品牌名】"
     )
     assert (
         inbound_default_display_name(
@@ -310,7 +310,7 @@ def test_inbound_default_display_name_prefers_username_octop() -> None:
             existing_name="2001:db8::1",
             locale="zh",
         )
-        == "jubaoliang 的 Octop"
+        == "jubaoliang 的 【你的品牌名】"
     )
     # A later hello from the initiator must not replace a name chosen here.
     assert (

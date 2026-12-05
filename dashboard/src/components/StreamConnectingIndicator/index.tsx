@@ -1,8 +1,11 @@
 import type { ReactNode } from "react";
 import cx from "classnames";
+import { brand } from "../../brand.config";
+import {
+  MASCOT_TYPE_SRC,
+  resolvePublicAsset,
+} from "../../assets/mascot";
 import styles from "./StreamConnectingIndicator.module.less";
-
-const MASCOT_TYPE = `${import.meta.env.BASE_URL}octop-mascot-type.webp`;
 
 interface StreamConnectingIndicatorProps {
   /** Status line under the animation (e.g. 「连接中」). */
@@ -17,7 +20,7 @@ interface StreamConnectingIndicatorProps {
 
 /**
  * Shared connecting / waiting-frame indicator for remote browser & desktop.
- * Uses the same Octop mascot loop as chat thinking bubbles.
+ * Uses brand mascot when configured; otherwise a text mark.
  */
 export default function StreamConnectingIndicator({
   label,
@@ -30,16 +33,25 @@ export default function StreamConnectingIndicator({
     tone === "onDark" && styles.onDark,
     size === "sm" && styles.sizeSm,
   );
+  const mascotSrc = MASCOT_TYPE_SRC
+    ? resolvePublicAsset(MASCOT_TYPE_SRC)
+    : "";
 
   return (
     <div className={rootClass}>
-      <img
-        className={styles.mascot}
-        src={MASCOT_TYPE}
-        alt=""
-        aria-hidden
-        draggable={false}
-      />
+      {mascotSrc ? (
+        <img
+          className={styles.mascot}
+          src={mascotSrc}
+          alt=""
+          aria-hidden
+          draggable={false}
+        />
+      ) : (
+        <div className={styles.mascot} aria-hidden>
+          {brand.name}
+        </div>
+      )}
       <div className={styles.label}>{label}</div>
       {hint ? <div className={styles.hint}>{hint}</div> : null}
     </div>
