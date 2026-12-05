@@ -82,6 +82,7 @@ export function ActivityCalendar({
     if (
       normalized === "#000000" ||
       normalized === "#000" ||
+      normalized === "#1c1917" ||
       normalized === "#ffffff" ||
       normalized === "#fff"
     ) {

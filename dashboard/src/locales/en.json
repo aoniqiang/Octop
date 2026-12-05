@@ -5037,12 +5037,12 @@
     "themeLight": "Light",
     "themeDark": "Dark",
     "palette": {
-      "rose": "Black",
+      "rose": "Ink",
       "crimson": "Crimson",
       "tech": "Tech",
-      "indigo": "Indigo",
+      "indigo": "Azure",
       "teal": "Teal",
-      "violet": "Violet",
+      "violet": "Blue",
       "emerald": "Emerald",
       "slate": "Slate",
       "custom": "Custom color"

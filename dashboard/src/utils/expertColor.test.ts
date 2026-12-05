@@ -11,6 +11,8 @@ import {
 describe("resolveExpertPalette", () => {
   it("matches exact curated swatches", () => {
     expect(resolveExpertPalette("#E85D75")).toBe("crimson");
+    expect(resolveExpertPalette("#3B82F6")).toBe("indigo");
+    // Legacy violet-adjacent indigo hex still resolves via alias.
     expect(resolveExpertPalette("#6366F1")).toBe("indigo");
   });
 
@@ -20,7 +22,8 @@ describe("resolveExpertPalette", () => {
   });
 
   it("snaps nearby template pastels onto the nearest swatch", () => {
-    expect(resolveExpertPalette("#e8f4ff")).toBe("indigo");
+    // Light azure pastels land on tech/indigo blues; tech (#4B74FA) is nearer.
+    expect(resolveExpertPalette("#e8f4ff")).toBe("tech");
   });
 
   it("returns the hex for a palette key", () => {

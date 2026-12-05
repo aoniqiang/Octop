@@ -5037,12 +5037,12 @@
     "themeLight": "浅色",
     "themeDark": "深色",
     "palette": {
-      "rose": "黑色",
+      "rose": "墨色",
       "crimson": "红色",
       "tech": "科技",
-      "indigo": "靛蓝",
+      "indigo": "天蓝",
       "teal": "青绿",
-      "violet": "紫罗兰",
+      "violet": "蓝",
       "emerald": "翠绿",
       "slate": "石墨",
       "custom": "自定义颜色"

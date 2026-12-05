@@ -34,7 +34,17 @@ import { VoiceOutputProvider } from "./context/VoiceOutputContext";
 import { useIsMobile } from "./hooks/useIsMobile";
 import { useUnauthorizedRedirect } from "./hooks/useUnauthorizedRedirect";
 import { brand } from "./brand.config";
+import {
+  SURFACES,
+  antdSurfaceTokens,
+  roseSolidComponentTokens,
+} from "./styles/designTokens";
 import { brandTokensFor } from "./styles/themePalettes";
+import "@fontsource/ibm-plex-sans/400.css";
+import "@fontsource/ibm-plex-sans/500.css";
+import "@fontsource/ibm-plex-sans/600.css";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
 import "./styles/theme-vars.css";
 import "./styles/layout.css";
 import "./styles/form-override.css";
@@ -44,6 +54,12 @@ const GlobalStyle = createGlobalStyle`
 * {
   margin: 0;
   box-sizing: border-box;
+}
+html, body {
+  font-family: var(--fn-font-sans, "IBM Plex Sans", "PingFang SC", "Noto Sans SC", sans-serif);
+}
+code, kbd, pre, samp {
+  font-family: var(--fn-font-mono, "IBM Plex Mono", ui-monospace, monospace);
 }
 `;
 
@@ -69,20 +85,25 @@ function ThemedApp() {
     document.title = t("app.pageTitle", brand.pageTitle);
   }, [t]);
 
-  // Black primary derives controlOutline ≈ rgba(0,0,0,0.75) at 2px, which reads as
-  // a thick black rim on focused Inputs (login / expert edit). Keep a thin soft ring.
-  const focusRing = isDark
-    ? "0 0 0 1px rgba(255, 255, 255, 0.22)"
-    : "0 0 0 1px rgba(0, 0, 0, 0.18)";
+  const surface = isDark ? SURFACES.dark : SURFACES.light;
+  // Near-ink primary derives a heavy controlOutline; keep a thin soft ring.
+  const focusRing = `0 0 0 1px ${surface.controlOutline}`;
+  // Rose keeps mono solid CTAs; colored palettes follow brand (Taste: one accent).
+  const solidButton =
+    palette === "rose"
+      ? roseSolidComponentTokens(isDark)
+      : {
+          colorPrimary: brandTokens.colorPrimary,
+          colorPrimaryHover: brandTokens.colorPrimaryHover,
+          colorPrimaryActive: brandTokens.colorPrimaryActive,
+          primaryShadow: "none" as const,
+        };
 
   const themeConfig = {
     algorithm: isDark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
     token: {
-      borderRadius: 10,
-      controlOutlineWidth: 1,
-      controlOutline: isDark
-        ? "rgba(255, 255, 255, 0.22)"
-        : "rgba(0, 0, 0, 0.18)",
+      ...antdSurfaceTokens(isDark),
+      ...brandTokens,
       ...(isMobile
         ? {
             fontSize: 15,
@@ -92,34 +113,6 @@ function ThemedApp() {
             controlHeight: 36,
           }
         : {}),
-      ...(isDark
-        ? {
-            colorBgBase: "#0f1117",
-            colorTextBase: "#e7e7ed",
-            colorBgContainer: "#0f1117",
-            colorBgElevated: "#1a1c28",
-            colorBgLayout: "#0b0d14",
-            colorBgSpotlight: "rgba(0, 0, 0, 0.85)",
-            colorBgMask: "rgba(5, 5, 8, 0.80)",
-            colorBorder: "rgba(255,255,255,0.08)",
-            colorBorderSecondary: "rgba(255,255,255,0.05)",
-            colorText: "rgba(255, 255, 255, 0.92)",
-            colorTextSecondary: "rgba(255, 255, 255, 0.64)",
-            colorTextTertiary: "rgba(255, 255, 255, 0.38)",
-            colorTextQuaternary: "rgba(255, 255, 255, 0.22)",
-            colorFill: "rgba(255, 255, 255, 0.06)",
-            colorFillSecondary: "rgba(255, 255, 255, 0.04)",
-            colorFillTertiary: "rgba(255, 255, 255, 0.03)",
-            colorFillQuaternary: "rgba(255, 255, 255, 0.02)",
-            colorBgTextHover: "rgba(255, 255, 255, 0.06)",
-            ...brandTokens,
-            boxShadow: "0px 4px 6px 0px rgba(0, 0, 0, 0.3)",
-            boxShadowSecondary:
-              "0px 12px 24px -16px rgba(0, 0, 0, 0.2), 0px 8px 40px 0px rgba(0, 0, 0, 0.3)",
-          }
-        : {
-            ...brandTokens,
-          }),
     },
     components: isDark
       ? {
@@ -127,55 +120,48 @@ function ThemedApp() {
             headerBg: "var(--fn-bg-modal)",
             contentBg: "var(--fn-bg-modal)",
           },
-          Input: { colorBgBase: "#0f1117", activeShadow: focusRing },
-          InputNumber: { colorBgBase: "#0f1117", activeShadow: focusRing },
+          Input: { colorBgBase: surface.bgBase, activeShadow: focusRing },
+          InputNumber: { colorBgBase: surface.bgBase, activeShadow: focusRing },
           Select: {
-            colorBgBase: "#0f1117",
-            selectorBg: "#0f1117",
-            activeOutlineColor: "rgba(255, 255, 255, 0.22)",
+            colorBgBase: surface.bgBase,
+            selectorBg: surface.bgBase,
+            activeOutlineColor: surface.controlOutline,
           },
-          DatePicker: { colorBgBase: "#0f1117", activeShadow: focusRing },
-          Segmented: { itemSelectedBg: "#1a1c28" },
-          Card: { colorBgContainer: "#161822" },
-          Tooltip: { colorBgSpotlight: "#424242" },
-          Button: {
-            /* Match --fn-btn-solid-* (soft off-white, not pure #fff glare). */
-            colorPrimary: "#e8e8ed",
-            colorPrimaryHover: "#f3f3f7",
-            colorPrimaryActive: "#dedee6",
-            primaryColor: "#0a0a0a",
-            primaryShadow: "none",
-          },
+          DatePicker: { colorBgBase: surface.bgBase, activeShadow: focusRing },
+          Segmented: { itemSelectedBg: surface.bgElevated },
+          Card: { colorBgContainer: surface.bgCard },
+          Tooltip: { colorBgSpotlight: surface.bgTertiary },
+          Button: solidButton,
           Switch: {
-            colorPrimary: "#e8e8ed",
-            colorPrimaryHover: "#f3f3f7",
-            handleBg: "#0a0a0a",
+            colorPrimary: solidButton.colorPrimary,
+            colorPrimaryHover: solidButton.colorPrimaryHover,
+            /* Rose uses soft-white track + dark handle; colored tracks keep a white handle. */
+            handleBg: palette === "rose" ? surface.btnSolidText : "#ffffff",
           },
           Tabs: {
             itemColor: "rgba(255, 255, 255, 0.7)",
             itemSelectedColor: "rgba(255, 255, 255, 0.9)",
             itemHoverColor: "rgba(255, 255, 255, 0.9)",
             itemActiveColor: "rgba(255, 255, 255, 0.9)",
-            inkBarColor: "#ffffff",
+            inkBarColor: surface.tabInk,
           },
         }
       : {
           Input: { activeShadow: focusRing },
           InputNumber: { activeShadow: focusRing },
-          Select: { activeOutlineColor: "rgba(0, 0, 0, 0.18)" },
+          Select: { activeOutlineColor: surface.controlOutline },
           DatePicker: { activeShadow: focusRing },
-          Button: {
-            colorPrimary: "#000000",
-            colorPrimaryHover: "rgba(0, 0, 0, 0.8)",
-            colorPrimaryActive: "rgba(0, 0, 0, 0.9)",
-            primaryShadow: "none",
+          Button: solidButton,
+          Switch: {
+            colorPrimary: solidButton.colorPrimary,
+            colorPrimaryHover: solidButton.colorPrimaryHover,
           },
           Tabs: {
-            itemColor: "rgba(0, 0, 0, 0.7)",
-            itemSelectedColor: "rgba(0, 0, 0, 0.9)",
-            itemHoverColor: "rgba(0, 0, 0, 0.9)",
-            itemActiveColor: "rgba(0, 0, 0, 0.9)",
-            inkBarColor: "#000000",
+            itemColor: "rgba(28, 25, 23, 0.7)",
+            itemSelectedColor: "rgba(28, 25, 23, 0.9)",
+            itemHoverColor: "rgba(28, 25, 23, 0.9)",
+            itemActiveColor: "rgba(28, 25, 23, 0.9)",
+            inkBarColor: surface.tabInk,
           },
         },
   };

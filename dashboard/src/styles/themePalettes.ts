@@ -44,12 +44,13 @@ export const PALETTE_STORAGE_KEY = LEGACY_PALETTE_STORAGE_KEY;
 
 /** Swatch color shown in the palette picker (light brand). */
 export const PALETTE_SWATCH: Record<ThemePalette, string> = {
-  rose: "#000000",
+  rose: "#1C1917",
   crimson: "#E85D75",
   tech: "#4B74FA",
-  indigo: "#6366F1",
+  // Taste: no violet/lavender — indigo/violet keys kept for storage, hues remapped to blue.
+  indigo: "#3B82F6",
   teal: "#0D9488",
-  violet: "#7C3AED",
+  violet: "#2563EB",
   emerald: "#10B981",
   slate: "#64748B",
   custom: DEFAULT_CUSTOM_COLOR, // live swatch is provided by the picker UI
@@ -59,6 +60,11 @@ export const PALETTE_SWATCH: Record<ThemePalette, string> = {
 export const PALETTE_HEX_ALIASES: Record<string, ThemePalette> = {
   "#e85d75": "crimson", // Elegant Rose → red palette after black became default
   "#f59e0b": "slate", // removed amber → nearest remaining swatch
+  "#000000": "rose", // pre–warm-ink rose swatch
+  "#6366f1": "indigo", // legacy indigo (violet-adjacent)
+  "#4f46e5": "indigo",
+  "#7c3aed": "violet", // legacy violet
+  "#6d28d9": "violet",
 };
 
 type AntdBrandTokens = {
@@ -82,16 +88,16 @@ export const ANTD_BRAND_TOKENS: Record<
 > = {
   rose: {
     light: {
-      colorPrimary: "#000000",
-      colorPrimaryHover: "#262626",
-      colorPrimaryActive: "#000000",
-      colorLink: "#000000",
-      /* Without these, Ant Design derives #404040 / #262626 for selected
-         surfaces (Select / Table / Menu / DatePicker range) — too abrupt. */
-      colorPrimaryBg: "rgba(0, 0, 0, 0.06)",
-      colorPrimaryBgHover: "rgba(0, 0, 0, 0.1)",
-      colorPrimaryBorder: "rgba(0, 0, 0, 0.15)",
-      colorPrimaryBorderHover: "rgba(0, 0, 0, 0.25)",
+      /* Warm near-black ink (Taste: never pure #000 for interface ink). */
+      colorPrimary: "#1C1917",
+      colorPrimaryHover: "#292524",
+      colorPrimaryActive: "#1C1917",
+      colorLink: "#1C1917",
+      /* Without these, Ant Design derives abrupt selected surfaces. */
+      colorPrimaryBg: "rgba(28, 25, 23, 0.06)",
+      colorPrimaryBgHover: "rgba(28, 25, 23, 0.1)",
+      colorPrimaryBorder: "rgba(28, 25, 23, 0.15)",
+      colorPrimaryBorderHover: "rgba(28, 25, 23, 0.25)",
     },
     dark: {
       colorPrimary: "#FFFFFF",
@@ -150,24 +156,25 @@ export const ANTD_BRAND_TOKENS: Record<
     },
   },
   indigo: {
+    /* Remapped from violet-adjacent indigo → azure blue (Taste: no violet). */
     light: {
-      colorPrimary: "#4F46E5",
-      colorPrimaryHover: "#4338CA",
-      colorPrimaryActive: "#3730A3",
-      colorLink: "#4F46E5",
+      colorPrimary: "#1D4ED8",
+      colorPrimaryHover: "#1E40AF",
+      colorPrimaryActive: "#1E3A8A",
+      colorLink: "#1D4ED8",
     },
     dark: {
-      colorPrimary: "#4F46E5",
-      colorPrimaryBg: "rgba(99, 102, 241, 0.14)",
-      colorPrimaryBgHover: "rgba(99, 102, 241, 0.2)",
-      colorPrimaryBorder: "rgba(99, 102, 241, 0.3)",
-      colorPrimaryBorderHover: "rgba(99, 102, 241, 0.4)",
-      colorPrimaryHover: "#4338CA",
-      colorPrimaryActive: "#3730A3",
-      colorPrimaryText: "#818CF8",
-      colorPrimaryTextHover: "#A5B4FC",
-      colorPrimaryTextActive: "#6366F1",
-      colorLink: "#818CF8",
+      colorPrimary: "#1D4ED8",
+      colorPrimaryBg: "rgba(59, 130, 246, 0.14)",
+      colorPrimaryBgHover: "rgba(59, 130, 246, 0.2)",
+      colorPrimaryBorder: "rgba(59, 130, 246, 0.3)",
+      colorPrimaryBorderHover: "rgba(59, 130, 246, 0.4)",
+      colorPrimaryHover: "#1E40AF",
+      colorPrimaryActive: "#1E3A8A",
+      colorPrimaryText: "#60A5FA",
+      colorPrimaryTextHover: "#93C5FD",
+      colorPrimaryTextActive: "#3B82F6",
+      colorLink: "#60A5FA",
     },
   },
   teal: {
@@ -192,24 +199,25 @@ export const ANTD_BRAND_TOKENS: Record<
     },
   },
   violet: {
+    /* Key kept for storage; hue remapped to royal blue (Taste: no violet). */
     light: {
-      colorPrimary: "#7C3AED",
-      colorPrimaryHover: "#6D28D9",
-      colorPrimaryActive: "#5B21B6",
-      colorLink: "#7C3AED",
+      colorPrimary: "#1E40AF",
+      colorPrimaryHover: "#1E3A8A",
+      colorPrimaryActive: "#172554",
+      colorLink: "#1E40AF",
     },
     dark: {
-      colorPrimary: "#7C3AED",
-      colorPrimaryBg: "rgba(124, 58, 237, 0.14)",
-      colorPrimaryBgHover: "rgba(124, 58, 237, 0.2)",
-      colorPrimaryBorder: "rgba(124, 58, 237, 0.3)",
-      colorPrimaryBorderHover: "rgba(124, 58, 237, 0.4)",
-      colorPrimaryHover: "#6D28D9",
-      colorPrimaryActive: "#5B21B6",
-      colorPrimaryText: "#A78BFA",
-      colorPrimaryTextHover: "#C4B5FD",
-      colorPrimaryTextActive: "#7C3AED",
-      colorLink: "#A78BFA",
+      colorPrimary: "#1E40AF",
+      colorPrimaryBg: "rgba(37, 99, 235, 0.14)",
+      colorPrimaryBgHover: "rgba(37, 99, 235, 0.2)",
+      colorPrimaryBorder: "rgba(37, 99, 235, 0.3)",
+      colorPrimaryBorderHover: "rgba(37, 99, 235, 0.4)",
+      colorPrimaryHover: "#1E3A8A",
+      colorPrimaryActive: "#172554",
+      colorPrimaryText: "#60A5FA",
+      colorPrimaryTextHover: "#93C5FD",
+      colorPrimaryTextActive: "#2563EB",
+      colorLink: "#60A5FA",
     },
   },
   emerald: {
@@ -333,10 +341,10 @@ function ensureSolidOnWhite(hex: string): string {
   return color;
 }
 
-/** Lighten until readable on dark surfaces (≥3:1 against #0f1117). */
+/** Lighten until readable on dark surfaces (≥3:1 against dark page ground). */
 function ensureTextOnDark(hex: string): string {
   let color = hex;
-  for (let i = 0; i < 12 && contrastRatio(color, "#0f1117") < 3; i++) {
+  for (let i = 0; i < 12 && contrastRatio(color, "#0C0B0A") < 3; i++) {
     color = mixHex(color, "#FFFFFF", 0.12);
   }
   return color;

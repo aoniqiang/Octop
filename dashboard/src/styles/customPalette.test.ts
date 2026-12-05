@@ -55,7 +55,7 @@ describe("deriveCustomBrandColors", () => {
 
   it("brightens dark colors for dark-mode text", () => {
     const { onDark } = deriveCustomBrandColors("#000000");
-    expect(contrastRatio(onDark, "#0f1117")).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(onDark, "#0C0B0A")).toBeGreaterThanOrEqual(3);
   });
 });
 
@@ -73,7 +73,7 @@ describe("customBrandTokens", () => {
 
   it("produces readable link colors for dark mode", () => {
     const tokens = customBrandTokens("#7C2D12").dark;
-    expect(contrastRatio(tokens.colorLink, "#0f1117")).toBeGreaterThanOrEqual(
+    expect(contrastRatio(tokens.colorLink, "#0C0B0A")).toBeGreaterThanOrEqual(
       3,
     );
   });

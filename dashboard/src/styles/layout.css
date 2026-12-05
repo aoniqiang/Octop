@@ -167,17 +167,17 @@ html[data-octop-desktop-chrome="windows"] .octop-win-menu-popup {
   margin: 0;
   padding: 6px;
   border: 1px solid rgba(0, 0, 0, 0.08);
-  border-radius: 8px;
-  background: #ffffff;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
-  color: var(--fn-text-primary, #1a1a1a);
+  border-radius: var(--fn-radius-lg, 8px);
+  background: var(--fn-bg-elevated, #ffffff);
+  box-shadow: var(--fn-shadow-lg, 0 12px 32px rgba(0, 0, 0, 0.18));
+  color: var(--fn-text-primary, #1c1917);
 }
 
 html[data-theme="dark"][data-octop-desktop-chrome="windows"]
   .octop-win-menu-popup {
-  border-color: rgba(255, 255, 255, 0.08);
-  background: #2c2c2c;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+  border-color: var(--fn-border-primary, rgba(255, 255, 255, 0.1));
+  background: var(--fn-bg-elevated, #1c1917);
+  box-shadow: var(--fn-shadow-lg, 0 12px 32px rgba(0, 0, 0, 0.48));
 }
 
 html[data-octop-desktop-chrome="windows"] .octop-win-menu-command {

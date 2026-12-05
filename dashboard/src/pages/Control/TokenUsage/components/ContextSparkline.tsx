@@ -45,7 +45,10 @@ export function ContextSparkline({
       ? isDark
         ? "#fbbf24"
         : "#d97706"
-      : brandColor === "#000000" || brandColor === "#ffffff"
+      : brandColor === "#000000" ||
+        brandColor === "#1c1917" ||
+        brandColor === "#1C1917" ||
+        brandColor === "#ffffff"
       ? isDark
         ? "#60a5fa"
         : "#2563eb"
