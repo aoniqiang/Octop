@@ -26,13 +26,18 @@ describe("appearanceStorage", () => {
     expect(readStoredAppearance().palette).toBe(DEFAULT_PALETTE);
   });
 
-  it("migrates legacy plain theme string + palette key", () => {
+  it("migrates legacy plain theme string + palette key onto the light desk", () => {
     localStorage.setItem(THEME_STORAGE_KEY, "dark");
     localStorage.setItem(LEGACY_PALETTE_STORAGE_KEY, "tech");
 
     const appearance = readStoredAppearance();
-    expect(appearance.preference).toBe("dark");
+    expect(appearance.preference).toBe("light");
     expect(appearance.palette).toBe("tech");
+    expect(JSON.parse(localStorage.getItem(THEME_STORAGE_KEY)!)).toMatchObject({
+      preference: "light",
+      palette: "tech",
+      oceanDesk: 1,
+    });
   });
 
   it("reads unified JSON under the theme key", () => {
@@ -89,7 +94,71 @@ describe("appearanceStorage", () => {
       preference: "light",
       palette: "custom",
       customColor: "#00aa55",
+      oceanDesk: 1,
     });
+  });
+
+  it("turns an unmarked dark or system preference into light once", () => {
+    localStorage.setItem(
+      THEME_STORAGE_KEY,
+      JSON.stringify({ preference: "dark", palette: "indigo" }),
+    );
+    expect(readStoredAppearance().preference).toBe("light");
+    expect(readStoredAppearance().palette).toBe("indigo");
+    expect(JSON.parse(localStorage.getItem(THEME_STORAGE_KEY)!)).toMatchObject({
+      preference: "light",
+      palette: "indigo",
+      oceanDesk: 1,
+    });
+
+    localStorage.setItem(
+      THEME_STORAGE_KEY,
+      JSON.stringify({ preference: "system", palette: "teal" }),
+    );
+    expect(readStoredAppearance().preference).toBe("light");
+    expect(JSON.parse(localStorage.getItem(THEME_STORAGE_KEY)!).oceanDesk).toBe(
+      1,
+    );
+  });
+
+  it("keeps a dark preference once the ocean desk flag is set", () => {
+    localStorage.setItem(
+      THEME_STORAGE_KEY,
+      JSON.stringify({
+        preference: "dark",
+        palette: "rose",
+        oceanDesk: 1,
+      }),
+    );
+
+    expect(readStoredAppearance().preference).toBe("dark");
+    expect(JSON.parse(localStorage.getItem(THEME_STORAGE_KEY)!).preference).toBe(
+      "dark",
+    );
+  });
+
+  it("migrates an unmarked per-user dark preference without touching another account", () => {
+    localStorage.setItem(
+      userAppearanceStorageKey(1),
+      JSON.stringify({ preference: "dark", palette: "violet" }),
+    );
+    localStorage.setItem(
+      userAppearanceStorageKey(2),
+      JSON.stringify({
+        preference: "dark",
+        palette: "indigo",
+        oceanDesk: 1,
+      }),
+    );
+
+    expect(readStoredAppearance(1)).toMatchObject({
+      preference: "light",
+      palette: "violet",
+    });
+    expect(readStoredAppearance(2).preference).toBe("dark");
+    expect(
+      JSON.parse(localStorage.getItem(userAppearanceStorageKey(1))!).oceanDesk,
+    ).toBe(1);
   });
 
   it("loadAppearanceOnBoot migrates legacy keys into unified JSON", () => {
@@ -97,13 +166,14 @@ describe("appearanceStorage", () => {
     localStorage.setItem(LEGACY_PALETTE_STORAGE_KEY, "amber");
 
     const appearance = loadAppearanceOnBoot();
-    expect(appearance.preference).toBe("dark");
+    expect(appearance.preference).toBe("light");
     expect(appearance.palette).toBe("slate");
     expect(localStorage.getItem(LEGACY_PALETTE_STORAGE_KEY)).toBeNull();
     expect(JSON.parse(localStorage.getItem(THEME_STORAGE_KEY)!)).toEqual({
-      preference: "dark",
+      preference: "light",
       palette: "slate",
       customColor: DEFAULT_CUSTOM_COLOR.toLowerCase(),
+      oceanDesk: 1,
     });
   });
 

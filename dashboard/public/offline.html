@@ -119,19 +119,41 @@
     </div>
     <script>
       // Same stored preference the app honours, so an offline tab does not
-      // flash the other theme. Falls back to the OS when nothing is stored.
+      // flash the other theme. Missing or unmarked dark/system stays light;
+      // oceanDesk: 1 means a later dark or system choice is kept.
       (function () {
         var mode = "light";
         try {
           var raw = localStorage.getItem("theme");
-          var pref = "system";
+          var pref = "light";
+          var marked = false;
           if (raw === "light" || raw === "dark" || raw === "system") {
             pref = raw;
           } else if (raw) {
             var parsed = JSON.parse(raw);
-            if (parsed && typeof parsed.preference === "string") {
+            if (parsed && parsed.oceanDesk === 1) marked = true;
+            if (
+              parsed &&
+              (parsed.preference === "light" ||
+                parsed.preference === "dark" ||
+                parsed.preference === "system")
+            ) {
               pref = parsed.preference;
             }
+          }
+          if (!marked && pref !== "light") {
+            var next = { preference: "light", oceanDesk: 1 };
+            if (raw && raw.charAt(0) === "{") {
+              var kept = JSON.parse(raw);
+              if (kept && typeof kept.palette === "string") {
+                next.palette = kept.palette;
+              }
+              if (kept && typeof kept.customColor === "string") {
+                next.customColor = kept.customColor;
+              }
+            }
+            localStorage.setItem("theme", JSON.stringify(next));
+            pref = "light";
           }
           var systemDark =
             window.matchMedia &&

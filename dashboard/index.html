@@ -56,12 +56,32 @@
         function isPref(value) {
           return value === "light" || value === "dark" || value === "system";
         }
+        function stampLight(parsed) {
+          var next = { preference: "light", oceanDesk: 1 };
+          if (parsed && typeof parsed.palette === "string") {
+            next.palette = parsed.palette;
+          }
+          if (parsed && typeof parsed.customColor === "string") {
+            next.customColor = parsed.customColor;
+          }
+          localStorage.setItem(KEY, JSON.stringify(next));
+        }
+        // Older records have no oceanDesk flag: dark/system become light once.
+        // A later choice is stored with the flag and kept.
         function readStoredPref() {
           var raw = localStorage.getItem(KEY);
-          if (isPref(raw)) return raw;
           if (!raw) return "light";
+          if (isPref(raw)) {
+            if (raw !== "light") stampLight(null);
+            return "light";
+          }
           var parsed = JSON.parse(raw);
-          if (parsed && isPref(parsed.preference)) return parsed.preference;
+          if (parsed && parsed.oceanDesk === 1 && isPref(parsed.preference)) {
+            return parsed.preference;
+          }
+          if (parsed && isPref(parsed.preference) && parsed.preference !== "light") {
+            stampLight(parsed);
+          }
           return "light";
         }
         function shellPref() {
@@ -72,7 +92,7 @@
         }
         // Keep palette / customColor; only the light/dark preference moves.
         function rememberShellPref(pref) {
-          var next = { preference: pref };
+          var next = { preference: pref, oceanDesk: 1 };
           try {
             var raw = localStorage.getItem(KEY);
             if (raw && raw.charAt(0) === "{") {

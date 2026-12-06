@@ -73,11 +73,26 @@ describe("index.html boot theme", () => {
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
   });
 
-  it("honors a stored dark preference", () => {
+  it("paints light and stamps the flag when a stored dark preference is unmarked", () => {
     stubMatchMedia(false);
     localStorage.setItem(
       THEME_STORAGE_KEY,
       JSON.stringify({ preference: "dark", palette: "rose" }),
+    );
+    eval(bootThemeScript());
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+    expect(JSON.parse(localStorage.getItem(THEME_STORAGE_KEY)!)).toMatchObject({
+      preference: "light",
+      palette: "rose",
+      oceanDesk: 1,
+    });
+  });
+
+  it("honors a stored dark preference after the ocean desk flag is set", () => {
+    stubMatchMedia(false);
+    localStorage.setItem(
+      THEME_STORAGE_KEY,
+      JSON.stringify({ preference: "dark", palette: "rose", oceanDesk: 1 }),
     );
     eval(bootThemeScript());
     expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
@@ -88,10 +103,23 @@ describe("index.html boot theme", () => {
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
   });
 
-  it("follows the OS when the stored preference is system", () => {
+  it("turns an unmarked system preference into light even when the OS is dark", () => {
     localStorage.setItem(
       THEME_STORAGE_KEY,
       JSON.stringify({ preference: "system", palette: "rose" }),
+    );
+    eval(bootThemeScript());
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+    expect(JSON.parse(localStorage.getItem(THEME_STORAGE_KEY)!)).toMatchObject({
+      preference: "light",
+      oceanDesk: 1,
+    });
+  });
+
+  it("follows the OS when the stored preference is system and already marked", () => {
+    localStorage.setItem(
+      THEME_STORAGE_KEY,
+      JSON.stringify({ preference: "system", palette: "rose", oceanDesk: 1 }),
     );
     eval(bootThemeScript());
     expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
@@ -124,6 +152,7 @@ describe("index.html boot theme", () => {
       preference: "light",
       palette: "tech",
       customColor: "#112233",
+      oceanDesk: 1,
     });
     expect(window.location.search).not.toContain("octopTheme");
   });

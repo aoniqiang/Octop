@@ -19,6 +19,13 @@ export type StoredAppearance = {
 
 const VALID_PREFERENCES: ThemePreference[] = ["system", "light", "dark"];
 
+/**
+ * Stamped onto stored theme JSON after the ocean-desk light migration.
+ * Absent on older records: those `dark` / `system` values become `light` once.
+ * Present afterwards, so a later dark or system choice is left alone.
+ */
+const OCEAN_DESK_FLAG = 1;
+
 function isPreference(value: unknown): value is ThemePreference {
   return (
     typeof value === "string" && (VALID_PREFERENCES as string[]).includes(value)
@@ -51,15 +58,80 @@ function readLegacyPalette(): ThemePalette {
   return resolvePalette(stored) ?? DEFAULT_PALETTE;
 }
 
+function oceanDeskMarked(value: unknown): boolean {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    (value as Record<string, unknown>).oceanDesk === OCEAN_DESK_FLAG
+  );
+}
+
+/** Unmarked records always resolve to the light desk. Marked ones keep their choice. */
+function preferenceForDesk(
+  preference: ThemePreference,
+  marked: boolean,
+): ThemePreference {
+  return marked ? preference : "light";
+}
+
+function parseStoredAppearance(
+  raw: string,
+  userId: number | null | undefined,
+  fallbackPalette: () => ThemePalette,
+): StoredAppearance {
+  const fallback = (): StoredAppearance => ({
+    preference: "light",
+    palette: fallbackPalette(),
+    customColor: DEFAULT_CUSTOM_COLOR,
+  });
+
+  // Legacy: plain preference string, never marked.
+  if (isPreference(raw)) {
+    const appearance: StoredAppearance = {
+      preference: preferenceForDesk(raw, false),
+      palette: fallbackPalette(),
+      customColor: DEFAULT_CUSTOM_COLOR,
+    };
+    if (raw !== "light") writeStoredAppearance(appearance, userId);
+    return appearance;
+  }
+
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (parsed && typeof parsed === "object") {
+      const obj = parsed as Record<string, unknown>;
+      const marked = oceanDeskMarked(obj);
+      const storedPreference = isPreference(obj.preference)
+        ? obj.preference
+        : "light";
+      const appearance: StoredAppearance = {
+        preference: preferenceForDesk(storedPreference, marked),
+        palette: resolvePalette(obj.palette) ?? fallbackPalette(),
+        customColor:
+          normalizeHexColor(obj.customColor as string) ?? DEFAULT_CUSTOM_COLOR,
+      };
+      if (!marked && storedPreference !== "light") {
+        writeStoredAppearance(appearance, userId);
+      }
+      return appearance;
+    }
+  } catch {
+    // fall through
+  }
+
+  return fallback();
+}
+
 /**
  * Read light/dark preference + brand palette from the shared `theme` key.
  * Migrates legacy plain-string `theme` and `octop:ui-palette` values.
+ * Older unmarked `dark` / `system` preferences become `light` once.
  */
 export function readStoredAppearance(userId?: number | null): StoredAppearance {
   if (typeof userId === "number") {
     const own = localStorage.getItem(userAppearanceStorageKey(userId));
     if (!own) return defaultAppearance();
-    return parseUserAppearance(own);
+    return parseStoredAppearance(own, userId, () => DEFAULT_PALETTE);
   }
   const raw = localStorage.getItem(THEME_STORAGE_KEY);
   if (!raw) {
@@ -69,55 +141,7 @@ export function readStoredAppearance(userId?: number | null): StoredAppearance {
       customColor: DEFAULT_CUSTOM_COLOR,
     };
   }
-
-  // Legacy: plain preference string
-  if (isPreference(raw)) {
-    return {
-      preference: raw,
-      palette: readLegacyPalette(),
-      customColor: DEFAULT_CUSTOM_COLOR,
-    };
-  }
-
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    if (parsed && typeof parsed === "object") {
-      const obj = parsed as Record<string, unknown>;
-      const preference = isPreference(obj.preference)
-        ? obj.preference
-        : "light";
-      const palette = resolvePalette(obj.palette) ?? readLegacyPalette();
-      const customColor =
-        normalizeHexColor(obj.customColor as string) ?? DEFAULT_CUSTOM_COLOR;
-      return { preference, palette, customColor };
-    }
-  } catch {
-    // fall through
-  }
-
-  return {
-    preference: "light",
-    palette: readLegacyPalette(),
-    customColor: DEFAULT_CUSTOM_COLOR,
-  };
-}
-
-function parseUserAppearance(raw: string): StoredAppearance {
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    if (parsed && typeof parsed === "object") {
-      const obj = parsed as Record<string, unknown>;
-      return {
-        preference: isPreference(obj.preference) ? obj.preference : "light",
-        palette: resolvePalette(obj.palette) ?? DEFAULT_PALETTE,
-        customColor:
-          normalizeHexColor(obj.customColor as string) ?? DEFAULT_CUSTOM_COLOR,
-      };
-    }
-  } catch {
-    // fall through
-  }
-  return defaultAppearance();
+  return parseStoredAppearance(raw, null, readLegacyPalette);
 }
 
 export function defaultAppearance(): StoredAppearance {
@@ -151,6 +175,7 @@ export function writeStoredAppearance(
       palette: appearance.palette,
       customColor:
         normalizeHexColor(appearance.customColor ?? "") ?? DEFAULT_CUSTOM_COLOR,
+      oceanDesk: OCEAN_DESK_FLAG,
     }),
   );
   if (typeof userId !== "number") {
