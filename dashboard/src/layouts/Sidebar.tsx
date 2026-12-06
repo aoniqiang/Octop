@@ -176,7 +176,10 @@ function NavItemButton({
 
   return (
     <div
-      className={styles.navItemRow}
+      className={cx(
+        styles.navItemRow,
+        active && styles.navItemRowActive,
+      )}
       data-nav-key={item.key}
       style={{
         background: active ? "var(--fn-sidebar-item-active-bg)" : "transparent",
@@ -521,7 +524,7 @@ export default function Sidebar({
   const brandInner = (
     <>
       <img
-        src={isRailCollapsed ? publicUrl("logo_mark.svg") : wordmarkSrc}
+        src={isRailCollapsed ? publicUrl("logo_mark.png") : wordmarkSrc}
         alt={appBrand.logoAlt}
         className={isRailCollapsed ? styles.brandMarkCollapsed : undefined}
         style={{
@@ -733,7 +736,7 @@ export default function Sidebar({
           width: EXPANDED_WIDTH,
           boxSizing: "border-box",
           paddingLeft: "env(safe-area-inset-left, 0px)",
-          background: "var(--fn-sidebar-bg)",
+          background: "var(--fn-nav-bg, #0b192c)",
           borderRight: "1px solid var(--fn-sidebar-border)",
           zIndex: 100,
           display: "flex",
@@ -852,7 +855,7 @@ export default function Sidebar({
           minWidth: `max(${
             isRailCollapsed ? COLLAPSED_WIDTH : EXPANDED_WIDTH
           }px, var(--window-controls-inset-start, 0px))`,
-          background: "var(--fn-sidebar-bg)",
+          background: "var(--fn-nav-bg, #0b192c)",
           borderRight: "none",
           transition:
             "width 0.25s cubic-bezier(0.4, 0, 0.2, 1), min-width 0.25s cubic-bezier(0.4, 0, 0.2, 1)",

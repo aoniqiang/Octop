@@ -5,19 +5,19 @@
  */
 export const brand = {
   /** User-visible product name */
-  name: "【你的品牌名】",
+  name: "League",
   /** document.title / PWA short name fallback */
-  pageTitle: "【你的品牌名】",
+  pageTitle: "League",
   /** <img alt> / aria-label for logos */
-  logoAlt: "【你的品牌名】",
-  mascotAriaLabel: "【你的品牌名】助手形象",
+  logoAlt: "League",
+  mascotAriaLabel: "League 助手形象",
   copyright: "",
 
   /** Static assets under dashboard/public (leading /) */
   assets: {
     favicon: "/favico.svg",
     appleTouchIcon: "/apple-touch-icon.png",
-    logoMark: "/logo_mark.svg",
+    logoMark: "/logo_mark.png",
     logoHorizontalLight: "/logo_horizontal_dark.png",
     logoHorizontalDark: "/logo_horizontal_white.png",
     /** Empty string → components fall back to text-only empty states */

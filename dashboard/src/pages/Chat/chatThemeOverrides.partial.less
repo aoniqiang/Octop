@@ -2,10 +2,19 @@
 /* ---------- Chat Refresh Overrides ---------- */
 .chatPage {
   position: relative;
-  background: var(--fn-bg-elevated, #fff);
+  background: var(--fn-bg-page, #f8fafc);
 }
 
 .sidebarWrapper.sidebarWrapperLayoutRail {
+  .sessionTime {
+    display: block;
+  }
+
+  .sessionRow {
+    border-radius: 6px;
+    min-height: 32px;
+  }
+
   padding: 0;
   height: 100%;
   align-self: stretch;
@@ -22,32 +31,36 @@
 
   .sidebar {
     height: 100%;
-    /* Figma: 1px right stroke #000 8% (RailEdgeControl only draws on hover). */
-    border-right: 1px solid
-      color-mix(in srgb, var(--fn-text-primary) 8%, transparent);
-    transition: border-right-color 0.15s ease;
+    background: #f1f5f9;
+    border-right: none;
+    border-left: 1px solid #e2e8f0;
+    transition: border-left-color 0.15s ease;
 
     &:hover {
-      border-right-color: color-mix(
-        in srgb,
-        var(--fn-text-primary) 12%,
-        transparent
-      );
+      border-left-color: #cbd5e1;
     }
   }
 
-  /* Edge control is a sibling of .sidebar — keep the stroke in sync on hover. */
+  :global(html[data-theme="dark"]) & .sidebar {
+    background: var(--fn-bg-secondary, #1e293b);
+    border-left-color: var(--fn-border-primary);
+  }
+
   &:has(.chatRailEdgeOpen:hover) .sidebar {
-    border-right-color: color-mix(
-      in srgb,
-      var(--fn-text-primary) 12%,
-      transparent
-    );
+    border-left-color: #cbd5e1;
+  }
+
+  @media (max-width: 767px) {
+    .sidebar {
+      border-left: none;
+      background: var(--fn-bg-elevated, #fff);
+    }
   }
 }
 
 .chatRailEdgeOpen {
-  right: -8px;
+  left: -8px;
+  right: auto;
   --rail-edge-line-hover: color-mix(
     in srgb,
     var(--fn-text-primary) 12%,

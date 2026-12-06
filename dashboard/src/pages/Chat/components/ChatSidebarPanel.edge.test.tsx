@@ -9,6 +9,7 @@ vi.hoisted(() => {
 });
 
 import ChatSidebarPanel from "./ChatSidebarPanel";
+import railStyles from "../../../components/RailEdgeControl.module.less";
 
 vi.mock("./SessionList", () => ({
   default: () => <div data-testid="session-list" />,
@@ -37,7 +38,7 @@ const baseProps = {
 };
 
 describe("ChatSidebarPanel edge", () => {
-  it("拖拽落在展开列表右侧竖线的上半段", () => {
+  it("拖拽落在展开列表左侧竖线上", () => {
     const onSidebarResizeStart = vi.fn();
     render(
       <ChatSidebarPanel
@@ -50,6 +51,7 @@ describe("ChatSidebarPanel edge", () => {
     const grip = screen.getByRole("separator", { name: "调整侧栏宽度" });
     fireEvent.pointerDown(grip, { button: 0, pointerId: 1, clientX: 40 });
     expect(onSidebarResizeStart).toHaveBeenCalledTimes(1);
+    expect(grip.closest(`.${railStyles.edge}`)).toHaveClass(railStyles.edgeStart);
     expect(
       screen.getByRole("button", { name: "收起对话历史" }),
     ).toBeInTheDocument();

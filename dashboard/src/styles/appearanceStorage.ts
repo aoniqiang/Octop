@@ -64,7 +64,7 @@ export function readStoredAppearance(userId?: number | null): StoredAppearance {
   const raw = localStorage.getItem(THEME_STORAGE_KEY);
   if (!raw) {
     return {
-      preference: "system",
+      preference: "light",
       palette: readLegacyPalette(),
       customColor: DEFAULT_CUSTOM_COLOR,
     };
@@ -85,7 +85,7 @@ export function readStoredAppearance(userId?: number | null): StoredAppearance {
       const obj = parsed as Record<string, unknown>;
       const preference = isPreference(obj.preference)
         ? obj.preference
-        : "system";
+        : "light";
       const palette = resolvePalette(obj.palette) ?? readLegacyPalette();
       const customColor =
         normalizeHexColor(obj.customColor as string) ?? DEFAULT_CUSTOM_COLOR;
@@ -96,7 +96,7 @@ export function readStoredAppearance(userId?: number | null): StoredAppearance {
   }
 
   return {
-    preference: "system",
+    preference: "light",
     palette: readLegacyPalette(),
     customColor: DEFAULT_CUSTOM_COLOR,
   };
@@ -108,7 +108,7 @@ function parseUserAppearance(raw: string): StoredAppearance {
     if (parsed && typeof parsed === "object") {
       const obj = parsed as Record<string, unknown>;
       return {
-        preference: isPreference(obj.preference) ? obj.preference : "system",
+        preference: isPreference(obj.preference) ? obj.preference : "light",
         palette: resolvePalette(obj.palette) ?? DEFAULT_PALETTE,
         customColor:
           normalizeHexColor(obj.customColor as string) ?? DEFAULT_CUSTOM_COLOR,
@@ -122,7 +122,7 @@ function parseUserAppearance(raw: string): StoredAppearance {
 
 export function defaultAppearance(): StoredAppearance {
   return {
-    preference: "system",
+    preference: "light",
     palette: DEFAULT_PALETTE,
     customColor: DEFAULT_CUSTOM_COLOR,
   };

@@ -1,6 +1,6 @@
 /* ===================================================================
    Design System – CSS Custom Properties (aligned with designTokens.ts)
-   Default brand: warm near-black #1C1917
+   Default brand: League blue #1A78D4
    Palettes via html[data-palette="rose|crimson|tech|indigo|teal|violet|emerald|slate"]
    Mode via html[data-theme="light|dark"]
    =================================================================== */
@@ -29,74 +29,74 @@ html[data-theme="light"] {
 
   /* ---- Backgrounds ---- */
   --fn-bg-primary: #ffffff;
-  --fn-bg-secondary: #f5f5f4;
-  --fn-bg-tertiary: #e7e5e4;
+  --fn-bg-secondary: #f1f5f9;
+  --fn-bg-tertiary: #e2e8f0;
   --fn-bg-elevated: #ffffff;
   --fn-bg-modal: #ffffff;
-  --fn-bg-layout: #fafaf9;
+  --fn-bg-layout: #f8fafc;
   --fn-bg-container: #ffffff;
-  --fn-bg-hover: rgba(28, 25, 23, 0.04);
-  --fn-bg-active: rgba(28, 25, 23, 0.08);
-  --fn-bg-selected: rgba(28, 25, 23, 0.06);
-  --fn-bg-code: #f5f5f4;
-  --fn-bg-toolbar: #fafaf9;
-  --fn-bg-toolbar-hover: #f5f5f4;
-  --fn-bg-input-label: #f5f5f4;
+  --fn-bg-hover: rgba(15, 23, 42, 0.04);
+  --fn-bg-active: rgba(15, 23, 42, 0.08);
+  --fn-bg-selected: rgba(26, 120, 212, 0.08);
+  --fn-bg-code: #f1f5f9;
+  --fn-bg-toolbar: #f8fafc;
+  --fn-bg-toolbar-hover: #f1f5f9;
+  --fn-bg-input-label: #f1f5f9;
   --fn-bg-success-light: #ecfdf5;
   --fn-bg-danger-light: #fef2f2;
   --fn-bg-warning-light: #fffbeb;
   --fn-bg-info-light: #eff6ff;
   --fn-bg-glass: rgba(255, 255, 255, 0.8);
-  --fn-bg-sidebar: #f5f5f4;
+  --fn-bg-sidebar: #f1f5f9;
   --fn-bg-base: #ffffff;
-  --fn-bg-page: #fafaf9;
-  --fn-bg-quaternary: rgba(28, 25, 23, 0.03);
-  --fn-bg-subtle: #f5f5f4;
-  --fn-bg-secondary-hover: #e7e5e4;
-  --fn-bg-secondary-active: #d6d3d1;
+  --fn-bg-page: #f8fafc;
+  --fn-bg-quaternary: rgba(15, 23, 42, 0.03);
+  --fn-bg-subtle: #f1f5f9;
+  --fn-bg-secondary-hover: #e2e8f0;
+  --fn-bg-secondary-active: #cbd5e1;
   --fn-surface: #ffffff;
-  --fn-surface-sunken: #f5f5f4;
-  --fn-fill-hover: rgba(28, 25, 23, 0.04);
-  --fn-fill-tertiary: #f5f5f4;
+  --fn-surface-sunken: #f1f5f9;
+  --fn-fill-hover: rgba(15, 23, 42, 0.04);
+  --fn-fill-tertiary: #f1f5f9;
 
   /* ---- Text ---- */
-  --fn-text-primary: #1c1917;
-  --fn-text-secondary: #78716c;
-  --fn-text-tertiary: #a8a29e;
-  --fn-text-quaternary: #d6d3d1;
+  --fn-text-primary: #0f172a;
+  --fn-text-secondary: #64748b;
+  --fn-text-tertiary: #94a3b8;
+  --fn-text-quaternary: #cbd5e1;
   /* Tab labels: idle / selected */
-  --fn-tab-text: rgba(28, 25, 23, 0.7);
-  --fn-tab-text-active: rgba(28, 25, 23, 0.9);
+  --fn-tab-text: rgba(15, 23, 42, 0.7);
+  --fn-tab-text-active: rgba(15, 23, 42, 0.9);
   /* Tab ink bar / active underline (matches antd inkBarColor) */
-  --fn-tab-ink: #1c1917;
-  --fn-text-placeholder: #a8a29e;
-  --fn-text-disabled: #d6d3d1;
+  --fn-tab-ink: #1a78d4;
+  --fn-text-placeholder: #94a3b8;
+  --fn-text-disabled: #cbd5e1;
   --fn-text-inverse: #ffffff;
-  --fn-text-brand: #1c1917;
+  --fn-text-brand: #1a78d4;
   --fn-text-danger: #dc2626;
   --fn-text-link: var(--fn-text-brand);
-  --fn-logo-color: #1c1917;
+  --fn-logo-color: #1a78d4;
   --fn-logo-filter: none;
 
   /* ---- Borders ---- */
-  --fn-border-primary: rgba(28, 25, 23, 0.12);
-  --fn-border-secondary: rgba(28, 25, 23, 0.08);
-  --fn-border-tertiary: rgba(28, 25, 23, 0.05);
-  --fn-border-input: rgba(28, 25, 23, 0.18);
-  --fn-border-input-alt: rgba(28, 25, 23, 0.12);
-  --fn-border-focus: #1c1917;
-  --fn-border: rgba(28, 25, 23, 0.12);
-  --fn-border-color: rgba(28, 25, 23, 0.12);
-  --fn-border-strong: rgba(28, 25, 23, 0.18);
-  --fn-border-subtle: rgba(28, 25, 23, 0.06);
+  --fn-border-primary: #e2e8f0;
+  --fn-border-secondary: #f1f5f9;
+  --fn-border-tertiary: #f8fafc;
+  --fn-border-input: #cbd5e1;
+  --fn-border-input-alt: #e2e8f0;
+  --fn-border-focus: #1a78d4;
+  --fn-border: #e2e8f0;
+  --fn-border-color: #e2e8f0;
+  --fn-border-strong: #cbd5e1;
+  --fn-border-subtle: rgba(15, 23, 42, 0.06);
   --fn-border-success: #6ee7b7;
 
-  /* ---- Brand (warm near-black) ---- */
-  --fn-color-brand: #1c1917;
-  --fn-color-brand-hover: #292524;
+  /* ---- Brand (ocean blue) ---- */
+  --fn-color-brand: #1a78d4;
+  --fn-color-brand-hover: #0e5c9e;
   /* Text/icon on solid brand fills (pills, switches). */
   --fn-on-brand: #ffffff;
-  --fn-color-brand-soft: #292524;
+  --fn-color-brand-soft: #0e5c9e;
   --fn-accent: var(--fn-color-brand);
   --fn-primary: var(--fn-color-brand);
   --fn-primary-bg: color-mix(in srgb, var(--fn-color-brand) 12%, transparent);
@@ -107,10 +107,10 @@ html[data-theme="light"] {
     transparent
   );
   --fn-color-on-brand: #ffffff;
-  --fn-color-brand-bg: rgba(28, 25, 23, 0.06);
-  --fn-color-brand-light: #f5f5f4;
-  --fn-color-brand-shadow: rgba(28, 25, 23, 0.15);
-  --fn-color-brand-glow: rgba(28, 25, 23, 0.08);
+  --fn-color-brand-bg: rgba(26, 120, 212, 0.08);
+  --fn-color-brand-light: #eff6ff;
+  --fn-color-brand-shadow: rgba(26, 120, 212, 0.18);
+  --fn-color-brand-glow: rgba(26, 120, 212, 0.1);
 
   /* ---- AI message bubble (frosted glass) ---- */
   --fn-assistant-bubble-bg: rgba(255, 255, 255, 0.45);
@@ -132,7 +132,7 @@ html[data-theme="light"] {
   --fn-color-warning: #d97706;
   --fn-color-warning-border: #fcd34d;
   --fn-color-warning-text: #d97706;
-  --fn-color-info: #2563eb;
+  --fn-color-info: #1a78d4;
   --fn-color-info-border: #93c5fd;
   --fn-color-error: #dc2626;
   --fn-color-error-bg: #fef2f2;
@@ -193,9 +193,10 @@ html[data-theme="light"] {
 
   /* ---- Sidebar ---- */
   --fn-sidebar-width: 240px;
-  --fn-sidebar-bg: #f5f5f4;
-  --fn-btn-solid-bg: #1c1917;
-  --fn-btn-solid-bg-hover: #292524;
+  --fn-sidebar-bg: #f1f5f9;
+  --fn-nav-bg: #0b192c;
+  --fn-btn-solid-bg: #1a78d4;
+  --fn-btn-solid-bg-hover: #0e5c9e;
   --fn-btn-solid-text: #ffffff;
   --fn-btn-outline-bg: #ffffff;
   --fn-btn-outline-bg-hover: #f5f5f4;
@@ -241,50 +242,50 @@ html[data-theme="light"] {
 /* ---------- DARK THEME ---------- */
 html[data-theme="dark"] {
   /* ---- Backgrounds ---- */
-  --fn-bg-primary: #161412;
-  --fn-bg-secondary: #1c1917;
-  --fn-bg-tertiary: #292524;
-  --fn-bg-elevated: #1c1917;
-  --fn-bg-modal: #1c1917;
-  --fn-bg-layout: #0c0b0a;
-  --fn-bg-container: #161412;
+  --fn-bg-primary: #111827;
+  --fn-bg-secondary: #1e293b;
+  --fn-bg-tertiary: #334155;
+  --fn-bg-elevated: #111827;
+  --fn-bg-modal: #111827;
+  --fn-bg-layout: #0b1120;
+  --fn-bg-container: #111827;
   --fn-bg-hover: rgba(255, 255, 255, 0.06);
   --fn-bg-active: rgba(255, 255, 255, 0.12);
   --fn-bg-selected: rgba(255, 255, 255, 0.1);
-  --fn-bg-code: #1c1917;
-  --fn-bg-toolbar: #161412;
-  --fn-bg-toolbar-hover: #292524;
-  --fn-bg-input-label: #1c1917;
+  --fn-bg-code: #1e293b;
+  --fn-bg-toolbar: #111827;
+  --fn-bg-toolbar-hover: #1e293b;
+  --fn-bg-input-label: #1e293b;
   --fn-bg-success-light: rgba(45, 212, 191, 0.08);
   --fn-bg-danger-light: rgba(248, 113, 113, 0.08);
   --fn-bg-warning-light: rgba(251, 191, 36, 0.08);
   --fn-bg-info-light: rgba(96, 165, 250, 0.08);
   --fn-bg-glass: rgba(12, 11, 10, 0.8);
-  --fn-bg-sidebar: #161412;
-  --fn-bg-base: #161412;
-  --fn-bg-page: #0c0b0a;
+  --fn-bg-sidebar: #111827;
+  --fn-bg-base: #111827;
+  --fn-bg-page: #0b1120;
   --fn-bg-quaternary: rgba(255, 255, 255, 0.04);
-  --fn-bg-subtle: #1c1917;
-  --fn-bg-secondary-hover: #292524;
-  --fn-bg-secondary-active: #44403c;
-  --fn-surface: #1c1917;
-  --fn-surface-sunken: #161412;
+  --fn-bg-subtle: #1e293b;
+  --fn-bg-secondary-hover: #334155;
+  --fn-bg-secondary-active: #475569;
+  --fn-surface: #111827;
+  --fn-surface-sunken: #0b1120;
   --fn-fill-hover: rgba(255, 255, 255, 0.06);
   --fn-fill-tertiary: rgba(255, 255, 255, 0.03);
 
   /* ---- Text ---- */
-  --fn-text-primary: #e7e5e4;
-  --fn-text-secondary: rgba(231, 229, 228, 0.64);
-  --fn-text-tertiary: rgba(231, 229, 228, 0.38);
-  --fn-text-quaternary: rgba(231, 229, 228, 0.22);
+  --fn-text-primary: #e2e8f0;
+  --fn-text-secondary: rgba(226, 232, 240, 0.64);
+  --fn-text-tertiary: rgba(226, 232, 240, 0.38);
+  --fn-text-quaternary: rgba(226, 232, 240, 0.22);
   /* Tab labels: idle / selected (dark counterparts of the light spec) */
   --fn-tab-text: rgba(255, 255, 255, 0.7);
   --fn-tab-text-active: rgba(255, 255, 255, 0.9);
-  --fn-tab-ink: #ffffff;
-  --fn-text-placeholder: rgba(231, 229, 228, 0.22);
-  --fn-text-disabled: rgba(231, 229, 228, 0.22);
-  --fn-text-inverse: #0c0b0a;
-  --fn-text-brand: #ffffff;
+  --fn-tab-ink: #5bb6ff;
+  --fn-text-placeholder: rgba(226, 232, 240, 0.22);
+  --fn-text-disabled: rgba(226, 232, 240, 0.22);
+  --fn-text-inverse: #0b1120;
+  --fn-text-brand: #5bb6ff;
   --fn-text-danger: #f87171;
   --fn-text-link: var(--fn-text-brand);
   --fn-logo-color: #ffffff;
@@ -296,18 +297,18 @@ html[data-theme="dark"] {
   --fn-border-tertiary: rgba(255, 255, 255, 0.04);
   --fn-border-input: rgba(255, 255, 255, 0.16);
   --fn-border-input-alt: rgba(255, 255, 255, 0.1);
-  --fn-border-focus: #ffffff;
+  --fn-border-focus: #5bb6ff;
   --fn-border: rgba(255, 255, 255, 0.1);
   --fn-border-color: rgba(255, 255, 255, 0.1);
   --fn-border-strong: rgba(255, 255, 255, 0.16);
   --fn-border-subtle: rgba(255, 255, 255, 0.06);
   --fn-border-success: rgba(45, 212, 191, 0.25);
 
-  /* ---- Brand (white on dark) ---- */
-  --fn-color-brand: #ffffff;
-  --fn-color-brand-hover: #e5e5e5;
-  --fn-on-brand: #0a0a0a;
-  --fn-color-brand-soft: #e5e5e5;
+  /* ---- Brand (sky on deep sea) ---- */
+  --fn-color-brand: #5bb6ff;
+  --fn-color-brand-hover: #8ecaff;
+  --fn-on-brand: #0b1120;
+  --fn-color-brand-soft: #8ecaff;
   --fn-accent: var(--fn-color-brand);
   --fn-primary: var(--fn-color-brand);
   --fn-primary-bg: color-mix(in srgb, var(--fn-color-brand) 16%, transparent);
@@ -317,11 +318,11 @@ html[data-theme="dark"] {
     var(--fn-color-brand) 35%,
     transparent
   );
-  --fn-color-on-brand: #000000;
-  --fn-color-brand-bg: rgba(255, 255, 255, 0.12);
-  --fn-color-brand-light: rgba(255, 255, 255, 0.16);
-  --fn-color-brand-shadow: rgba(255, 255, 255, 0.25);
-  --fn-color-brand-glow: rgba(255, 255, 255, 0.08);
+  --fn-color-on-brand: #0b1120;
+  --fn-color-brand-bg: rgba(91, 182, 255, 0.14);
+  --fn-color-brand-light: rgba(91, 182, 255, 0.18);
+  --fn-color-brand-shadow: rgba(91, 182, 255, 0.28);
+  --fn-color-brand-glow: rgba(91, 182, 255, 0.12);
 
   /* ---- AI message bubble (frosted glass) ---- */
   --fn-assistant-bubble-bg: rgba(255, 255, 255, 0.06);
@@ -343,7 +344,7 @@ html[data-theme="dark"] {
   --fn-color-warning: #fbbf24;
   --fn-color-warning-border: rgba(251, 191, 36, 0.25);
   --fn-color-warning-text: #fbbf24;
-  --fn-color-info: #60a5fa;
+  --fn-color-info: #5bb6ff;
   --fn-color-info-border: rgba(96, 165, 250, 0.25);
   --fn-color-error: #f87171;
   --fn-color-error-bg: rgba(248, 113, 113, 0.08);
@@ -400,11 +401,12 @@ html[data-theme="dark"] {
 
   /* ---- Sidebar ---- */
   --fn-sidebar-width: 240px;
-  --fn-sidebar-bg: #161412;
-  /* Soft off-white — pure #fff primary blocks glare on dark surfaces. */
-  --fn-btn-solid-bg: #e8e8ed;
-  --fn-btn-solid-bg-hover: #f3f3f7;
-  --fn-btn-solid-text: #0a0a0a;
+  --fn-sidebar-bg: #111827;
+  --fn-nav-bg: #0b192c;
+  /* Sky fill needs near-black label so the arrow stays readable. */
+  --fn-btn-solid-bg: #5bb6ff;
+  --fn-btn-solid-bg-hover: #8ecaff;
+  --fn-btn-solid-text: #0b1120;
   --fn-btn-outline-bg: transparent;
   --fn-btn-outline-bg-hover: rgba(255, 255, 255, 0.06);
   --fn-btn-outline-text: rgba(255, 255, 255, 0.7);
@@ -422,7 +424,7 @@ html[data-theme="dark"] {
 
   /* ---- Header ---- */
   --fn-header-height: 56px;
-  --fn-header-bg: #0c0b0a;
+  --fn-header-bg: #0b1120;
   --fn-header-blur: 0px;
   --fn-chat-chrome-height: 58px;
   --fn-chat-divider: var(--fn-border-primary);

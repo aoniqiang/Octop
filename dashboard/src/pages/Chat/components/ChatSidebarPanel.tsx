@@ -190,7 +190,7 @@ export default function ChatSidebarPanel({
         <RailEdgeControl
           expanded
           onToggle={handleRailToggle}
-          side="end"
+          side="start"
           showLine
           placement="center"
           className={styles.chatRailEdgeOpen}

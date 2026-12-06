@@ -92,6 +92,17 @@ interface SessionItemProps {
   forkDisabledHint?: string;
 }
 
+function ledgerStamp(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const now = new Date();
+  if (date.toDateString() === now.toDateString()) {
+    return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  }
+  return `${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
 const SessionItem = memo(function SessionItem({
   session,
   isActive,
@@ -272,6 +283,11 @@ const SessionItem = memo(function SessionItem({
               owned={session.owned}
             />
           </span>
+          {session.updatedAt ? (
+            <span className={styles.sessionTime}>
+              {ledgerStamp(session.updatedAt)}
+            </span>
+          ) : null}
           {session.pinned ? (
             <span
               className={styles.sessionRowPinIndicator}

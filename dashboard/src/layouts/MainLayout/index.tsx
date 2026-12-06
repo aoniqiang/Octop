@@ -322,20 +322,6 @@ export default function MainLayout() {
               )}
             </div>
 
-            {isChatRoute && !isMinimalLayout && (
-              <div
-                id={CHAT_HISTORY_RAIL_ID}
-                style={{
-                  flexShrink: 0,
-                  display: "flex",
-                  alignSelf: "stretch",
-                  minHeight: 0,
-                  height: "100%",
-                  position: "relative",
-                }}
-              />
-            )}
-
             {/* Right column: mobile header (if any) + page content */}
             <div
               style={{
@@ -438,6 +424,20 @@ export default function MainLayout() {
                 </Content>
               </Layout>
             </div>
+
+            {isChatRoute && !isMinimalLayout && (
+              <div
+                id={CHAT_HISTORY_RAIL_ID}
+                style={{
+                  flexShrink: 0,
+                  display: "flex",
+                  alignSelf: "stretch",
+                  minHeight: 0,
+                  height: "100%",
+                  position: "relative",
+                }}
+              />
+            )}
           </div>
         </div>
       </BackupOperationProvider>

@@ -15,10 +15,8 @@
   display: flex;
   flex-direction: column;
   position: relative;
-  background: var(--fn-bg-sidebar);
-  /* Figma: 1px right stroke, #000 8%. */
-  border-right: 1px solid
-    color-mix(in srgb, var(--fn-text-primary) 8%, transparent);
+  background: #f1f5f9;
+  border-right: 1px solid #e2e8f0;
   transition:
     width var(--fn-transition),
     min-width var(--fn-transition),
@@ -27,11 +25,12 @@
   overflow: hidden;
 
   &:hover {
-    border-right-color: color-mix(
-      in srgb,
-      var(--fn-text-primary) 12%,
-      transparent
-    );
+    border-right-color: #cbd5e1;
+  }
+
+  :global(html[data-theme="dark"]) & {
+    background: var(--fn-bg-secondary, #1e293b);
+    border-right-color: var(--fn-border-primary);
   }
 
   @media (max-width: 767px) {

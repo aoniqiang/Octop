@@ -1,6 +1,6 @@
 {
   "app": {
-    "pageTitle": "【你的品牌名】"
+    "pageTitle": "League"
   },
   "layout": {
     "collapsePanel": "收起面板",
@@ -5037,7 +5037,7 @@
     "themeLight": "浅色",
     "themeDark": "深色",
     "palette": {
-      "rose": "墨色",
+      "rose": "远洋",
       "crimson": "红色",
       "tech": "科技",
       "indigo": "天蓝",

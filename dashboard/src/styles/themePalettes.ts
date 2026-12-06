@@ -44,7 +44,7 @@ export const PALETTE_STORAGE_KEY = LEGACY_PALETTE_STORAGE_KEY;
 
 /** Swatch color shown in the palette picker (light brand). */
 export const PALETTE_SWATCH: Record<ThemePalette, string> = {
-  rose: "#1C1917",
+  rose: "#1A78D4",
   crimson: "#E85D75",
   tech: "#4B74FA",
   // Taste: no violet/lavender — indigo/violet keys kept for storage, hues remapped to blue.
@@ -61,6 +61,7 @@ export const PALETTE_HEX_ALIASES: Record<string, ThemePalette> = {
   "#e85d75": "crimson", // Elegant Rose → red palette after black became default
   "#f59e0b": "slate", // removed amber → nearest remaining swatch
   "#000000": "rose", // pre–warm-ink rose swatch
+  "#1c1917": "rose",
   "#6366f1": "indigo", // legacy indigo (violet-adjacent)
   "#4f46e5": "indigo",
   "#7c3aed": "violet", // legacy violet
@@ -88,29 +89,27 @@ export const ANTD_BRAND_TOKENS: Record<
 > = {
   rose: {
     light: {
-      /* Warm near-black ink (Taste: never pure #000 for interface ink). */
-      colorPrimary: "#1C1917",
-      colorPrimaryHover: "#292524",
-      colorPrimaryActive: "#1C1917",
-      colorLink: "#1C1917",
-      /* Without these, Ant Design derives abrupt selected surfaces. */
-      colorPrimaryBg: "rgba(28, 25, 23, 0.06)",
-      colorPrimaryBgHover: "rgba(28, 25, 23, 0.1)",
-      colorPrimaryBorder: "rgba(28, 25, 23, 0.15)",
-      colorPrimaryBorderHover: "rgba(28, 25, 23, 0.25)",
+      colorPrimary: "#1A78D4",
+      colorPrimaryHover: "#0E5C9E",
+      colorPrimaryActive: "#0E5C9E",
+      colorLink: "#1A78D4",
+      colorPrimaryBg: "rgba(26, 120, 212, 0.08)",
+      colorPrimaryBgHover: "rgba(26, 120, 212, 0.12)",
+      colorPrimaryBorder: "rgba(26, 120, 212, 0.22)",
+      colorPrimaryBorderHover: "rgba(26, 120, 212, 0.36)",
     },
     dark: {
-      colorPrimary: "#FFFFFF",
-      colorPrimaryBg: "rgba(255, 255, 255, 0.12)",
-      colorPrimaryBgHover: "rgba(255, 255, 255, 0.16)",
-      colorPrimaryBorder: "rgba(255, 255, 255, 0.25)",
-      colorPrimaryBorderHover: "rgba(255, 255, 255, 0.35)",
-      colorPrimaryHover: "#E5E5E5",
-      colorPrimaryActive: "#FFFFFF",
-      colorPrimaryText: "#FFFFFF",
-      colorPrimaryTextHover: "#E5E5E5",
-      colorPrimaryTextActive: "#FFFFFF",
-      colorLink: "#FFFFFF",
+      colorPrimary: "#5BB6FF",
+      colorPrimaryBg: "rgba(91, 182, 255, 0.14)",
+      colorPrimaryBgHover: "rgba(91, 182, 255, 0.2)",
+      colorPrimaryBorder: "rgba(91, 182, 255, 0.32)",
+      colorPrimaryBorderHover: "rgba(91, 182, 255, 0.46)",
+      colorPrimaryHover: "#8ECAFF",
+      colorPrimaryActive: "#3A9FE8",
+      colorPrimaryText: "#5BB6FF",
+      colorPrimaryTextHover: "#8ECAFF",
+      colorPrimaryTextActive: "#3A9FE8",
+      colorLink: "#5BB6FF",
     },
   },
   crimson: {

@@ -216,8 +216,9 @@
 .tableWrapper {
   margin: 0.75em 0;
   overflow-x: auto;
-  border-radius: 8px;
-  border: 1px solid var(--fn-border-secondary);
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
 
   table {
     width: 100%;
@@ -228,13 +229,19 @@
     td {
       padding: 8px 12px;
       text-align: left;
-      border-bottom: 1px solid var(--fn-border-secondary);
+      border-bottom: 1px solid #e2e8f0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    td code,
+    th code {
+      font-family: var(--fn-font-mono);
     }
 
     th {
-      background: var(--fn-bg-tertiary, rgba(0, 0, 0, 0.04));
+      background: #f1f5f9;
       font-weight: 600;
-      color: var(--fn-text-secondary);
+      color: #0f172a;
     }
 
     tr:last-child td {
@@ -242,7 +249,28 @@
     }
 
     tr:hover td {
-      background: var(--fn-bg-secondary);
+      background: #eff6ff;
+    }
+  }
+
+  :global(html[data-theme="dark"]) & {
+    border-color: var(--fn-border-primary);
+    background: var(--fn-bg-elevated, #111827);
+
+    table {
+      th,
+      td {
+        border-bottom-color: var(--fn-border-secondary);
+      }
+
+      th {
+        background: var(--fn-bg-secondary, #1e293b);
+        color: var(--fn-text-primary, #e2e8f0);
+      }
+
+      tr:hover td {
+        background: rgba(91, 182, 255, 0.1);
+      }
     }
   }
 }

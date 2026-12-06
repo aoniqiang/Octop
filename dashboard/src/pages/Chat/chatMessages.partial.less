@@ -155,7 +155,7 @@
 
 .messageListInner {
   overflow-anchor: none;
-  --chat-column-max: 960px;
+  --chat-column-max: 760px;
   --chat-msg-avatar-slot: 48px;
   /* Full list width; each row centers a 960px text track + avatar gutters
      so history and live turns share the same column as the composer. */
@@ -446,8 +446,9 @@
 }
 
 .userText {
-  background: var(--fn-bg-secondary-active, #e8eaed);
+  background: #eff6ff;
   color: var(--fn-text-primary);
+  border: 1px solid #bfdbfe;
   padding: 10px 14px;
   border-radius: 16px 16px 6px 16px;
   font-size: 14px;
@@ -457,6 +458,11 @@
 
   @media (max-width: 767px) {
     font-size: 15px;
+  }
+
+  :global(html[data-theme="dark"]) & {
+    background: rgba(46, 155, 255, 0.12);
+    border-color: rgba(46, 155, 255, 0.28);
   }
 }
 
@@ -1918,6 +1924,37 @@
   padding: 8px 10px;
   color: var(--fn-text-tertiary);
   font-size: 12px;
+}
+
+@media (min-width: 768px) {
+  .messageListInner {
+    --chat-msg-avatar-slot: 0px;
+  }
+
+  .userBubble .avatarCol,
+  .assistantBubble .avatarCol,
+  .processSummaryRow .avatarCol,
+  .assistantTurn .avatarCol {
+    display: none;
+  }
+
+  .userBubble .bubbleContent,
+  .userBubbleWithTags .userComposerTags {
+    justify-self: stretch;
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .userText {
+    width: 100%;
+    box-sizing: border-box;
+    border-radius: 6px;
+    border-left: 3px solid #2e9bff;
+  }
+
+  .assistantText :global(p) {
+    margin-bottom: 14px;
+  }
 }
 
 // The turn diff fills the modal body; align its surface with the modal's

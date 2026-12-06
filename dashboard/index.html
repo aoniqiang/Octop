@@ -26,10 +26,10 @@
       name="apple-mobile-web-app-status-bar-style"
       content="black-translucent"
     />
-    <meta name="apple-mobile-web-app-title" content="【你的品牌名】" />
+    <meta name="apple-mobile-web-app-title" content="League" />
     <!-- Web App Manifest -->
     <link rel="manifest" href="%BASE_URL%manifest.json" />
-    <title>【你的品牌名】</title>
+    <title>League</title>
     <!--
       Resolve dashboard theme before first paint. Must stay a classic script:
       the splash CSS keys off html[data-theme], not prefers-color-scheme,
@@ -59,10 +59,10 @@
         function readStoredPref() {
           var raw = localStorage.getItem(KEY);
           if (isPref(raw)) return raw;
-          if (!raw) return "system";
+          if (!raw) return "light";
           var parsed = JSON.parse(raw);
           if (parsed && isPref(parsed.preference)) return parsed.preference;
-          return "system";
+          return "light";
         }
         function shellPref() {
           var query = new URLSearchParams(window.location.search).get(
@@ -369,13 +369,13 @@
             <img
               class="octop-boot-logo octop-boot-logo-light"
               src="%BASE_URL%logo_horizontal_dark.png"
-              alt="【你的品牌名】"
+              alt="League"
               height="72"
             />
             <img
               class="octop-boot-logo octop-boot-logo-dark"
               src="%BASE_URL%logo_horizontal_white.png"
-              alt="【你的品牌名】"
+              alt="League"
               height="72"
             />
             <p class="octop-boot-status">

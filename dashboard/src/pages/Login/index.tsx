@@ -29,7 +29,8 @@ import { brand } from "../../brand.config";
 import { publicUrl } from "../../utils/publicUrl";
 import { refreshServerLabels } from "../../i18n";
 import { applyUserLocale, applyGuestLocale } from "../../utils/locale";
-import { useTheme } from "../../context/ThemeContext";
+import LoginOcean from "./LoginOcean";
+import ocean from "./LoginOcean.module.less";
 import {
   isSsoPopup,
   isSsoPopupMessage,
@@ -124,7 +125,6 @@ function mfaHintKey(methods: MfaMethod[], mode: MfaStepMode): string {
 
 export default function LoginPage() {
   const { t } = useTranslation();
-  const { isDark } = useTheme();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [username, setUsername] = useState("");
@@ -531,37 +531,17 @@ export default function LoginPage() {
     return null;
   }
 
-  const cardStyle = {
-    width: "100%",
-    maxWidth: 360,
-    padding: "48px 32px 40px",
-    background: "var(--fn-bg-elevated)",
-    borderRadius: 16,
-    boxShadow: "0 8px 32px rgba(0,0,0,0.08)",
-    border: "1px solid var(--fn-border-primary)",
-    display: "flex",
-    flexDirection: "column" as const,
-    alignItems: "center",
-    gap: 20,
-    margin: "0 16px",
-  };
-
-  const logo = (
-    <img
-      src={
-        isDark
-          ? publicUrl("logo_horizontal_white.png")
-          : publicUrl("logo_horizontal_dark.png")
-      }
-      alt={brand.logoAlt}
-      style={{
-        height: 48,
-        width: "auto",
-        maxWidth: 260,
-        objectFit: "contain",
-        display: "block",
-      }}
-    />
+  const lockup = (
+    <div className={ocean.lockup}>
+      <img
+        src={publicUrl("logo_mark.png")}
+        alt=""
+        width={40}
+        height={40}
+        style={{ display: "block" }}
+      />
+      <p className={ocean.wordmark}>{brand.name}</p>
+    </div>
   );
 
   if (mfaChallenge) {
@@ -580,32 +560,11 @@ export default function LoginPage() {
         : t("login.mfaTotpPlaceholder");
 
     return (
-      <div
-        style={{
-          minHeight: "100dvh",
-          boxSizing: "border-box",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          padding:
-            "max(24px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px))",
-          background: "var(--fn-bg-layout)",
-          transition: "background var(--fn-transition)",
-        }}
-      >
-        <div style={cardStyle}>
-          {logo}
-          <h2
-            style={{
-              fontSize: 20,
-              fontWeight: 600,
-              color: "var(--fn-text-primary)",
-              margin: 0,
-              textAlign: "center",
-            }}
-          >
-            {t("login.mfaTitle")}
-          </h2>
+      <LoginOcean>
+        <div className={ocean.stack}>
+          {lockup}
+          <div className={ocean.panel}>
+          <h2 className={ocean.title}>{t("login.mfaTitle")}</h2>
           {mfaChallenge.user_hint ? (
             <p
               style={{
@@ -647,7 +606,7 @@ export default function LoginPage() {
                 onPressEnter={() => void handleMfaVerify()}
                 autoFocus
                 autoComplete="one-time-code"
-                style={{ borderRadius: 10 }}
+                style={{ borderRadius: 6 }}
               />
               <Button
                 type="primary"
@@ -656,7 +615,7 @@ export default function LoginPage() {
                 loading={loading}
                 onClick={() => void handleMfaVerify()}
                 disabled={!mfaCode.trim()}
-                style={{ borderRadius: 10, height: 44, fontWeight: 500 }}
+                style={{ borderRadius: 6, height: 44, fontWeight: 600 }}
               >
                 {t("login.mfaVerify")}
               </Button>
@@ -671,7 +630,7 @@ export default function LoginPage() {
               icon={<Fingerprint size={18} />}
               loading={loading}
               onClick={() => void handleMfaPasskey()}
-              style={{ borderRadius: 10, height: 44, fontWeight: 500 }}
+              style={{ borderRadius: 6, height: 44, fontWeight: 600 }}
             >
               {t("login.mfaUsePasskey")}
             </Button>
@@ -721,39 +680,18 @@ export default function LoginPage() {
               {t("login.mfaBack")}
             </Button>
           </div>
+          </div>
         </div>
-      </div>
+      </LoginOcean>
     );
   }
 
   return (
-    <div
-      style={{
-        minHeight: "100dvh",
-        boxSizing: "border-box",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding:
-          "max(24px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px))",
-        background: "var(--fn-bg-layout)",
-        transition: "background var(--fn-transition)",
-      }}
-    >
-      <div style={cardStyle}>
-        {logo}
-
-        <h2
-          style={{
-            fontSize: 20,
-            fontWeight: 600,
-            color: "var(--fn-text-primary)",
-            margin: 0,
-            textAlign: "center",
-          }}
-        >
-          {t("login.title")}
-        </h2>
+    <LoginOcean>
+      <div className={ocean.stack}>
+        {lockup}
+        <div className={ocean.panel}>
+        <h2 className={ocean.title}>{t("login.title")}</h2>
 
         <Input
           prefix={
@@ -766,7 +704,7 @@ export default function LoginPage() {
           autoComplete={passwordlessLogin ? "username webauthn" : "username"}
           name="username"
           autoFocus
-          style={{ borderRadius: 10 }}
+          style={{ borderRadius: 6 }}
         />
 
         <Input.Password
@@ -780,7 +718,7 @@ export default function LoginPage() {
           onPressEnter={handleLogin}
           autoComplete="current-password"
           name="password"
-          style={{ borderRadius: 10 }}
+          style={{ borderRadius: 6 }}
         />
 
         {ldap?.enabled && (
@@ -826,7 +764,7 @@ export default function LoginPage() {
             style={{
               margin: 0,
               fontSize: 13,
-              color: "var(--fn-text-tertiary)",
+              color: "#64748b",
             }}
           >
             {t("login.remember")}
@@ -843,7 +781,7 @@ export default function LoginPage() {
               cursor: "pointer",
               fontSize: 13,
               lineHeight: 1.5,
-              color: "var(--fn-text-tertiary)",
+              color: "#1a78d4",
               flexShrink: 0,
             }}
           >
@@ -862,7 +800,7 @@ export default function LoginPage() {
           loading={loading}
           onClick={handleLogin}
           disabled={!username || !password || !captchaReady}
-          style={{ borderRadius: 10, height: 44, fontWeight: 500 }}
+          style={{ borderRadius: 6, height: 44, fontWeight: 600 }}
         >
           {t("login.submit")}
         </Button>
@@ -887,7 +825,7 @@ export default function LoginPage() {
                 icon={<Fingerprint size={18} />}
                 loading={loading}
                 onClick={() => void handlePasskeyLogin()}
-                style={{ borderRadius: 10, height: 44, fontWeight: 500 }}
+                style={{ borderRadius: 6, height: 44, fontWeight: 600 }}
               >
                 {t("login.passkeySignIn")}
               </Button>
@@ -947,7 +885,7 @@ export default function LoginPage() {
             data-testid="login-create-local"
             loading={localLoading}
             onClick={() => void handleLocalAccount()}
-            style={{ borderRadius: 10, height: 44, fontWeight: 500 }}
+            style={{ borderRadius: 6, height: 44, fontWeight: 600 }}
           >
             {t(
               localAccountExists
@@ -967,14 +905,15 @@ export default function LoginPage() {
                 icon={providerIcon(provider)}
                 loading={ssoLoadingKind === provider.kind}
                 onClick={() => void onSso(provider.kind)}
-                style={{ borderRadius: 10, height: 44, fontWeight: 500 }}
+                style={{ borderRadius: 6, height: 44, fontWeight: 600 }}
               >
                 {t("login.oidcWith", { name: providerLabel(provider, t) })}
               </Button>
             ))}
           </>
         )}
+        </div>
       </div>
-    </div>
+    </LoginOcean>
   );
 }

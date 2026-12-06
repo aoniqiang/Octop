@@ -144,7 +144,7 @@ export function useChatSidebarState(isMobile: boolean) {
         cursor: "col-resize",
         onMove: (clientX) => {
           const next = clampSidebarWidth(
-            resizeStartRef.current.width + clientX - resizeStartRef.current.x,
+            resizeStartRef.current.width - (clientX - resizeStartRef.current.x),
           );
           pendingWidthRef.current = next;
           sidebarWidthRef.current = next;

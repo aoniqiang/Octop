@@ -264,9 +264,25 @@
 /* Width is set inline (it animates), so the reduced-motion opt-out has to
    outrank inline styles — hence `!important` inside the media query. */
 .navRail {
+  color: rgba(248, 250, 252, 0.88);
+  --fn-text-primary: #f8fafc;
+  --fn-text-secondary: rgba(226, 232, 240, 0.72);
+  --fn-text-tertiary: rgba(226, 232, 240, 0.55);
+  --fn-sidebar-group-text: rgba(226, 232, 240, 0.55);
+  --fn-sidebar-item-text: rgba(226, 232, 240, 0.82);
+  --fn-sidebar-item-hover: rgba(255, 255, 255, 0.08);
+  --fn-sidebar-item-active-bg: rgba(46, 155, 255, 0.22);
+  --fn-sidebar-item-active-text: #f8fafc;
+  --fn-sidebar-border: rgba(255, 255, 255, 0.14);
+  --fn-border-primary: rgba(255, 255, 255, 0.14);
+
   @media (prefers-reduced-motion: reduce) {
     transition: none !important;
   }
+}
+
+.navItemRowActive {
+  box-shadow: inset 2px 0 0 #2e9bff;
 }
 
 /* Collapsed icons sit on the traffic-light center line. A fixed tile, not a
@@ -307,6 +323,7 @@
 .collapsedNavBtnActive:hover {
   background: var(--fn-sidebar-item-active-bg);
   color: var(--fn-sidebar-item-active-text);
+  box-shadow: inset 2px 0 0 #2e9bff;
 }
 
 .collapsedNavBadge {
@@ -407,7 +424,24 @@
 
 /* Mobile drawer slides in from the left; same opt-out as the rail. */
 .mobileDrawer {
+  color: rgba(248, 250, 252, 0.88);
+  --fn-text-primary: #f8fafc;
+  --fn-text-secondary: rgba(226, 232, 240, 0.72);
+  --fn-text-tertiary: rgba(226, 232, 240, 0.55);
+  --fn-sidebar-group-text: rgba(226, 232, 240, 0.55);
+  --fn-sidebar-item-text: rgba(226, 232, 240, 0.82);
+  --fn-sidebar-item-hover: rgba(255, 255, 255, 0.08);
+  --fn-sidebar-item-active-bg: rgba(46, 155, 255, 0.22);
+  --fn-sidebar-item-active-text: #f8fafc;
+  --fn-sidebar-border: rgba(255, 255, 255, 0.14);
+  --fn-border-primary: rgba(255, 255, 255, 0.14);
+
   @media (prefers-reduced-motion: reduce) {
     transition: none !important;
   }
+}
+
+.sidebarUser {
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f8fafc;
 }

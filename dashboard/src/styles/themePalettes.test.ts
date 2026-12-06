@@ -38,18 +38,18 @@ describe("theme palettes", () => {
     ]);
   });
 
-  it("uses warm near-black / white monochrome default brand tokens", () => {
-    expect(ANTD_BRAND_TOKENS.rose.light.colorPrimary).toBe("#1C1917");
-    expect(ANTD_BRAND_TOKENS.rose.light.colorPrimaryHover).toBe("#292524");
-    expect(ANTD_BRAND_TOKENS.rose.light.colorPrimaryActive).toBe("#1C1917");
+  it("uses ocean-blue default brand tokens", () => {
+    expect(ANTD_BRAND_TOKENS.rose.light.colorPrimary).toBe("#1A78D4");
+    expect(ANTD_BRAND_TOKENS.rose.light.colorPrimaryHover).toBe("#0E5C9E");
+    expect(ANTD_BRAND_TOKENS.rose.light.colorPrimaryActive).toBe("#0E5C9E");
     expect(ANTD_BRAND_TOKENS.rose.light.colorPrimaryBg).toBe(
-      "rgba(28, 25, 23, 0.06)",
+      "rgba(26, 120, 212, 0.08)",
     );
     expect(ANTD_BRAND_TOKENS.rose.light.colorPrimaryBorder).toBe(
-      "rgba(28, 25, 23, 0.15)",
+      "rgba(26, 120, 212, 0.22)",
     );
-    expect(ANTD_BRAND_TOKENS.rose.dark.colorPrimary).toBe("#FFFFFF");
-    expect(ANTD_BRAND_TOKENS.rose.dark.colorLink).toBe("#FFFFFF");
+    expect(ANTD_BRAND_TOKENS.rose.dark.colorPrimary).toBe("#5BB6FF");
+    expect(ANTD_BRAND_TOKENS.rose.dark.colorLink).toBe("#5BB6FF");
   });
 
   it("remaps violet and indigo keys onto blue hues (Taste: no violet)", () => {
