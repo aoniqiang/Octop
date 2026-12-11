@@ -34,7 +34,14 @@ def _first_admin_id() -> int | None:
 
     try:
         with open_cli_services() as services:
-            admins = [row for row in services.user_repo.list() if row.role == "admin"]
+            from octop.infra.db.repos.user_roles import present_stored_role
+            from octop.infra.users.identity import is_super_admin_role
+
+            admins = [
+                row
+                for row in services.user_repo.list()
+                if is_super_admin_role(present_stored_role(services.db, row.role))
+            ]
     except Exception:  # noqa: BLE001 - CLI fallback must not raise
         return None
     if not admins:

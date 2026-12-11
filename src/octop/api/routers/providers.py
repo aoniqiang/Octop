@@ -11,7 +11,14 @@ from typing import Annotated, Any, Literal, cast
 from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, Field
 
-from octop.api.deps import current_user, get_server, require_permission
+from octop.api.deps import (
+    assert_secret_writer,
+    current_user,
+    get_server,
+    require_admin,
+    require_permission,
+    require_super_admin,
+)
 from octop.infra.agents.providers.codex_apply import (
     CODEX_PROVIDER_NAME,
     apply_codex_credentials,
@@ -390,6 +397,7 @@ async def get_active_model(
 async def set_active_model(
     body: ActiveModelBody,
     _: Any = Depends(require_permission("providers")),
+    __: Any = Depends(require_admin("providers")),
     server: Any = Depends(get_server),
 ) -> dict[str, str]:
     """Set the globally preferred model used when no agent override applies."""
@@ -410,7 +418,7 @@ async def list_providers(
 
 # ── Admin endpoints ─────────────────────────────────────────────────────────
 
-admin_router = APIRouter()
+admin_router = APIRouter(dependencies=[Depends(require_admin("providers"))])
 
 
 class MagpieDiscoveryResponse(BaseModel):
@@ -469,9 +477,11 @@ async def admin_list_providers(
 @admin_router.post("", status_code=201)
 async def admin_create_provider(
     body: ProviderCreateBody,
-    _: Any = Depends(require_permission("providers")),
+    user: Any = Depends(require_permission("providers")),
     server: Any = Depends(get_server),
 ) -> dict[str, Any]:
+    if (body.api_key or "").strip():
+        assert_secret_writer(user, "providers")
     import json as _json
 
     models = (
@@ -505,9 +515,11 @@ async def admin_create_provider(
 async def admin_patch_provider(
     provider_id: int,
     body: ProviderPatchBody,
-    _: Any = Depends(require_permission("providers")),
+    user: Any = Depends(require_permission("providers")),
     server: Any = Depends(get_server),
 ) -> dict[str, Any]:
+    if "api_key" in body.model_fields_set:
+        assert_secret_writer(user, "providers")
     row = server.services.provider_repo.get(provider_id)
     if row is None:
         raise OctopError(ErrorCode.NOT_FOUND, "provider not found")
@@ -568,6 +580,7 @@ async def admin_test_provider_draft(
     body: ProviderTestDraftBody,
     request: Request,
     _: Any = Depends(require_permission("providers")),
+    __: Any = Depends(require_super_admin("providers")),
     server: Any = Depends(get_server),
 ) -> dict[str, Any]:
     """Probe connectivity for a provider draft before it is saved.
@@ -607,6 +620,7 @@ async def admin_fetch_provider_models(
     body: ProviderFetchModelsBody,
     request: Request,
     _: Any = Depends(require_permission("providers")),
+    __: Any = Depends(require_super_admin("providers")),
     server: Any = Depends(get_server),
 ) -> dict[str, Any]:
     """Fetch remote model ids via OpenAI-compatible ``GET /models`` (openai kind only).
@@ -685,6 +699,7 @@ async def _run_codex_device_poll(
 @admin_router.post("/codex-oauth/start", summary="Start ChatGPT OAuth device login")
 async def codex_oauth_start(
     user: Any = Depends(require_permission("providers")),
+    _: Any = Depends(require_super_admin("providers")),
     server: Any = Depends(get_server),
 ) -> dict[str, Any]:
     try:
@@ -725,6 +740,7 @@ async def codex_oauth_start(
 async def codex_oauth_pending(
     state_id: str,
     user: Any = Depends(require_permission("providers")),
+    _: Any = Depends(require_super_admin("providers")),
     server: Any = Depends(get_server),
 ) -> dict[str, Any]:
     raw = server.services.settings_repo.get(f"codex_oauth.pending.{state_id}")
@@ -743,6 +759,7 @@ async def codex_oauth_pending(
 @admin_router.delete("/codex-oauth", status_code=204, summary="Clear ChatGPT OAuth login")
 async def codex_oauth_logout(
     _: Any = Depends(require_permission("providers")),
+    __: Any = Depends(require_super_admin("providers")),
     server: Any = Depends(get_server),
 ) -> None:
     from octop.infra.agents.providers.codex_oauth import delete_codex_token

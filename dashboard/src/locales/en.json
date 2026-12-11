@@ -2,6 +2,14 @@
   "app": {
     "pageTitle": "Octop"
   },
+  "rolePreview": {
+    "forbidden": "This view cannot open that page. Returned to chat.",
+    "superAdmin": "Super admin",
+    "admin": "Admin",
+    "member": "Member",
+    "switch": "Switch role view",
+    "secretHidden": "This view cannot view or change secrets"
+  },
   "layout": {
     "collapsePanel": "Collapse panel",
     "expandPanel": "Expand panel",
@@ -5162,6 +5170,9 @@
     "username": "Username",
     "role": "Role",
     "roleAdmin": "Administrator",
+    "roleSuperAdmin": "Super admin",
+    "roleMember": "Member",
+    "roleCustom": "Custom role",
     "roleUser": "User",
     "avatar": "Avatar",
     "avatarHint": "Pick a default icon, or upload your own image.",
@@ -7457,8 +7468,11 @@
     "formUserRoleStale": "Recorded role name: {{name}}. That template was deleted or renamed. Current permissions stay until you pick another role.",
     "formRoleDiverged": "This account's permissions or resource policy differ from the role defaults. Choosing another role overwrites those fields in the form.",
     "seedRoleAdmin": "Administrator",
+    "seedRoleSuperAdmin": "Super admin",
+    "seedRoleMember": "Member",
     "seedRoleUser": "User",
     "seedRoleAdminDescription": "Full access with no resource-policy limits.",
+    "seedRoleMiddleAdminDescription": "Can configure models and manage everyday users, but cannot change secrets or appoint admins.",
     "seedRoleUserDescription": "For regular users with the baseline settings permissions.",
     "roleNameChanged": "Customized",
     "roleNameMissing": "Role unavailable",

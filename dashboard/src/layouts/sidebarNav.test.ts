@@ -10,7 +10,7 @@ import type { OctopUser } from "../api/modules/auth";
 const adminUser = {
   id: 1,
   username: "admin",
-  role: "admin",
+  role: "super_admin",
   permissions: ["*"],
 } as OctopUser;
 

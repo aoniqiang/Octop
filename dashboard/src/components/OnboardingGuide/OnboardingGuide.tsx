@@ -25,7 +25,7 @@ import { useTranslation } from "react-i18next";
 import cx from "classnames";
 
 import { preferencesApi } from "../../api/modules/preferences";
-import { useCurrentUser } from "../../hooks/useCurrentUser";
+import { useViewUser } from "../../context/RoleContext";
 import { useIsMobile } from "../../hooks/useIsMobile";
 import { navAllowed } from "../../utils/permissions";
 import { publicUrl } from "../../utils/publicUrl";
@@ -88,7 +88,7 @@ export default function OnboardingGuide({
   const navigate = useNavigate();
   const isMobile = useIsMobile();
   const { token } = theme.useToken();
-  const user = useCurrentUser();
+  const user = useViewUser();
   const steps = useMemo(() => buildOnboardingSteps(user), [user]);
   const [phase, setPhase] = useState<Phase>("intro");
   const [current, setCurrent] = useState(0);

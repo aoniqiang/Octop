@@ -3694,7 +3694,12 @@ class AgentManager:
         if user_id is None:
             return False
         user = self._repos.user_repo.get(user_id)
-        return user is not None and user.role == "admin"
+        if user is None:
+            return False
+        from octop.infra.db.repos.user_roles import present_stored_role
+        from octop.infra.users.identity import is_super_admin_role
+
+        return is_super_admin_role(present_stored_role(self._repos.db, user.role))
 
     def model_ref_allowed_for_user(self, user_id: int, model_ref: str | None) -> bool:
         from octop.infra.users.groups import model_ref_allowed

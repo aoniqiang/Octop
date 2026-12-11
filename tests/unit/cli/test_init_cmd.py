@@ -54,7 +54,7 @@ def test_init_non_interactive_creates_admin(fake_home: Path) -> None:
     db = SqlitePool(paths.db)
     row = UserRepo(db).get_by_username("alice")
     assert row is not None
-    assert row.role == "admin"
+    assert row.role == "super_admin"
 
 
 def test_init_allows_sidecar_files_without_database(fake_home: Path) -> None:

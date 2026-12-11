@@ -4,6 +4,7 @@ import { clearAuthToken, getAuthToken } from "../api/request";
 import { authApi, type OctopUser } from "../api/modules/auth";
 import { applyUserLocale } from "../utils/locale";
 import { isNetworkFetchError } from "../utils/networkError";
+import { RoleProvider } from "../context/RoleContext";
 import { CurrentUserProvider } from "../hooks/useCurrentUser";
 import { useTheme } from "../context/ThemeContext";
 import BootOfflinePanel from "./BootOfflinePanel";
@@ -138,7 +139,7 @@ export default function AuthGuard({ children }: AuthGuardProps) {
 
   return (
     <CurrentUserProvider user={user} setUser={setUser}>
-      {children}
+      <RoleProvider>{children}</RoleProvider>
     </CurrentUserProvider>
   );
 }

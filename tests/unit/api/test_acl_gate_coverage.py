@@ -69,7 +69,11 @@ def test_gated_files_call_require_permission_with_known_keys() -> None:
         src = (API_ROOT / rel).read_text(encoding="utf-8")
         assert "current_admin" not in src
         assert (
-            "require_permission(" in src or "user_has_permission(" in src or "require_admin(" in src
+            "require_permission(" in src
+            or "user_has_permission(" in src
+            or "require_admin(" in src
+            or "require_super_admin(" in src
+            or "allows_super_surface(" in src
         )
         tree = ast.parse(src, filename=rel)
         for node in ast.walk(tree):

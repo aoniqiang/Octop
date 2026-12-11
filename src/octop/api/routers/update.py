@@ -12,7 +12,14 @@ from typing import Any
 from fastapi import APIRouter, BackgroundTasks, Body, Depends, Query, Request
 from pydantic import BaseModel, Field
 
-from octop.api.deps import current_user, get_server, require_any_permission, require_permission
+from octop.api.deps import (
+    allows_super_surface,
+    current_user,
+    get_server,
+    require_any_permission,
+    require_permission,
+    require_super_admin,
+)
 from octop.api.routers.update_store import (
     UpgradeTaskStatus,
     cache_status,
@@ -212,6 +219,7 @@ async def update_status(
 @router.post("/check")
 async def check_for_updates(
     _: Any = Depends(require_permission("update")),
+    _update_tier: Any = Depends(require_super_admin("update")),
     server: Any = Depends(get_server),
 ) -> dict[str, Any]:
     _reject_shell_updates()
@@ -242,6 +250,7 @@ async def update_settings(
     body: UpdateSettingsBody,
     server: Any = Depends(get_server),
     _: Any = Depends(require_permission("update")),
+    _update_tier: Any = Depends(require_super_admin("update")),
 ) -> dict[str, Any]:
     """Persist whether automatic checks should ignore pre-release versions."""
     _reject_shell_updates()
@@ -334,6 +343,7 @@ async def trigger_upgrade(
     body: UpgradeBody = Body(default_factory=UpgradeBody),
     server: Any = Depends(get_server),
     _: Any = Depends(require_permission("update")),
+    _update_tier: Any = Depends(require_super_admin("update")),
 ) -> dict[str, Any]:
     _reject_shell_updates()
     if get_editable_path() is not None:
@@ -371,6 +381,7 @@ async def trigger_upgrade(
 async def upgrade_progress(
     task_id: str = Query(...),
     _: Any = Depends(require_permission("update")),
+    _update_tier: Any = Depends(require_super_admin("update")),
 ) -> dict[str, Any]:
     task = await get_task(task_id)
     if task is None:
@@ -451,8 +462,12 @@ def _restart_service_task(runtime: ServiceRuntime) -> None:
 async def restart_service_endpoint(
     background_tasks: BackgroundTasks,
     server: OctopServer = Depends(get_server),
-    _: Any = Depends(require_any_permission("update", "app_config")),
+    user: Any = Depends(require_any_permission("update", "app_config")),
 ) -> dict[str, Any]:
+    if not (
+        allows_super_surface(user, "update") or allows_super_surface(user, "app_config")
+    ):
+        raise OctopError(ErrorCode.FORBIDDEN, "super admin required")
     if desktop_shell_enabled():
         raise OctopError(ErrorCode.FORBIDDEN, _SHELL_UPDATE_FORBIDDEN)
     if _is_desktop_process():

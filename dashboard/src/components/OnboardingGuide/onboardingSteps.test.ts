@@ -7,7 +7,10 @@ const keys = (steps: ReturnType<typeof buildOnboardingSteps>) =>
 
 describe("buildOnboardingSteps", () => {
   it("tours admins through every page, models included", () => {
-    const steps = buildOnboardingSteps({ role: "admin", permissions: [] });
+    const steps = buildOnboardingSteps({
+      role: "super_admin",
+      permissions: [],
+    });
     expect(keys(steps)).toEqual([
       "chat",
       "experts",

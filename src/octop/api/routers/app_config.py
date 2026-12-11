@@ -7,11 +7,15 @@ from typing import Any, Literal
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
-from octop.api.deps import get_server, require_permission
+from octop.api.deps import get_server, require_permission, require_super_admin
 from octop.infra.app_config import read_app_config, save_raw_config, save_structured_config
 from octop.infra.server import OctopServer
 
-router = APIRouter(prefix="/admin/app-config", tags=["admin"])
+router = APIRouter(
+    prefix="/admin/app-config",
+    tags=["admin"],
+    dependencies=[Depends(require_super_admin("app_config"))],
+)
 
 
 class DatabaseConfigBody(BaseModel):

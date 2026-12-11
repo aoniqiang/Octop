@@ -3,9 +3,90 @@ import { legacyCarePaths, memoryPaths } from "../routes/memoryPaths";
 /** Client-side helpers mirroring backend ``user_has_permission``. */
 
 export type PermissionHolder = {
-  role: "admin" | "user" | string;
+  role: "super_admin" | "admin" | "member" | "user" | string;
   permissions?: string[] | null;
 };
+
+export type AccountTier = "super_admin" | "admin" | "member";
+
+/** Builtin tier. Custom ULID ids (and anything else) are ``custom``. */
+export function accountTier(
+  role: string | null | undefined,
+): AccountTier | "custom" | null {
+  if (!role) return null;
+  if (role === "super_admin") return "super_admin";
+  if (role === "admin") return "admin";
+  if (role === "member" || role === "user") return "member";
+  return "custom";
+}
+
+export function isSuperAdminRole(role: string | null | undefined): boolean {
+  return role === "super_admin";
+}
+
+/** Account roles only a super admin may assign. */
+export function isPrivilegedAccountRole(role: string | null | undefined): boolean {
+  return role === "admin" || role === "super_admin";
+}
+
+/**
+ * Ordinary-employee preview. Mirrors backend baseline: assignable ``nav`` and
+ * ``settings`` keys. No model, remote, or advanced keys.
+ */
+export const MEMBER_BASELINE_PERMISSIONS = [
+  "agent_plugins",
+  "bridge",
+  "channels",
+  "connector_builtin",
+  "connector_custom",
+  "connector_enabled",
+  "experts",
+  "knowledge_bases",
+  "mbti",
+  "memory",
+  "skill_builtin",
+  "skill_market",
+  "skill_packages",
+  "skills",
+  "subagents",
+  "tasks",
+  "token_usage",
+  "tools",
+] as const;
+
+/** Middle-admin preview. Model config and day-to-day users, not secrets. */
+export const ADMIN_TIER_PERMISSIONS = [
+  "model_decision",
+  "model_generation",
+  "ollama_models",
+  "onnx_models",
+  "providers",
+  "search",
+  "user_groups",
+  "users",
+  "voice",
+] as const;
+
+export function permissionsForTier(tier: AccountTier): readonly string[] {
+  if (tier === "member") return MEMBER_BASELINE_PERMISSIONS;
+  if (tier === "admin") return ADMIN_TIER_PERMISSIONS;
+  return [];
+}
+
+/**
+ * Secret writes are super-admin only. A custom role keeps its own key.
+ * ``null`` (tests and setup, no signed-in user) still shows the field.
+ */
+export function canWriteTierSecret(
+  user: PermissionHolder | null | undefined,
+  permission: string,
+): boolean {
+  if (!user) return true;
+  const tier = accountTier(user.role);
+  if (tier === "super_admin") return true;
+  if (tier === "custom") return (user.permissions ?? []).includes(permission);
+  return false;
+}
 
 /** Any-of module keys, or ``"admin"`` for role-only. */
 export type PermissionKeys = readonly string[] | "admin";
@@ -163,23 +244,23 @@ export const SECURITY_TAB_PERMISSIONS = {
   audit: "admin_console",
 } as const;
 
-/** True when the user may access the module ``key`` (admin bypasses). */
+/** True when the user may access the module ``key`` (super admin bypasses). */
 export function userCan(
   user: PermissionHolder | null | undefined,
   key: string,
 ): boolean {
   if (!user) return false;
-  if (user.role === "admin") return true;
+  if (isSuperAdminRole(user.role)) return true;
   return (user.permissions ?? []).includes(key);
 }
 
-/** True when the user holds any of the given keys (admin bypasses). */
+/** True when the user holds any of the given keys (super admin bypasses). */
 export function userCanAny(
   user: PermissionHolder | null | undefined,
   keys: readonly string[],
 ): boolean {
   if (!user) return false;
-  if (user.role === "admin") return true;
+  if (isSuperAdminRole(user.role)) return true;
   const held = new Set(user.permissions ?? []);
   return keys.some((k) => held.has(k));
 }
@@ -188,7 +269,7 @@ export function canAccessKeys(
   user: PermissionHolder | null | undefined,
   keys: PermissionKeys,
 ): boolean {
-  if (keys === "admin") return Boolean(user && user.role === "admin");
+  if (keys === "admin") return Boolean(user && isSuperAdminRole(user.role));
   return userCanAny(user, keys);
 }
 
@@ -208,7 +289,7 @@ export function userCanKey(
 
 /**
  * Permissions that unlock a dashboard path (any-of).
- * ``"admin"`` means role===admin only (no module key this round).
+ * ``"admin"`` means the super_admin role only (no module key this round).
  * ``null`` means no special gate.
  */
 export function pathPermissionKeys(pathname: string): PermissionKeys | null {
@@ -345,7 +426,7 @@ export function pathPermissionKeys(pathname: string): PermissionKeys | null {
   if (pathname === "/workbench" || pathname.startsWith("/workbench/")) {
     return PERM.workbench;
   }
-  // ACP: no module key this round — admin role only.
+  // ACP: no module key — super_admin role only.
   if (pathname === "/acp" || pathname.startsWith("/acp/")) {
     return "admin";
   }

@@ -25,7 +25,7 @@ export default function SidebarCollapsedIconNav({
       {items.map((item) => {
         const active = selectedKey === item.key;
         const showUpdateBadge =
-          item.key === "admin-advanced" && role === "admin" && hasUpdate;
+          item.key === "admin-advanced" && role === "super_admin" && hasUpdate;
         return (
           <Tooltip
             key={item.key}

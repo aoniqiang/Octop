@@ -1,21 +1,29 @@
+import { useEffect } from "react";
 import { Spin } from "antd";
-import { useLocation } from "react-router-dom";
-import { useCurrentUser } from "../hooks/useCurrentUser";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useViewUser } from "../context/RoleContext";
 import { canAccessPath } from "../utils/permissions";
-import ForbiddenPage from "./ForbiddenPage";
+import { redirectToChatIfForbidden } from "../utils/redirectToChatIfForbidden";
 
 interface Props {
   children: React.ReactNode;
 }
 
 /**
- * Wraps routes that have a module permission (or admin-only paths).
- * Shows a spinner while /auth/me is loading, and a permission-denied
- * page when the current user cannot access the path.
+ * Wraps routes that have a module permission (or super-admin paths).
+ * Shows a spinner while /auth/me is loading. A forbidden path gets a light
+ * toast and is replaced with /chat.
  */
 export default function RequirePermission({ children }: Props) {
-  const user = useCurrentUser();
+  const user = useViewUser();
   const location = useLocation();
+  const navigate = useNavigate();
+  const allowed = user !== null && canAccessPath(user, location.pathname);
+
+  useEffect(() => {
+    if (!user) return;
+    redirectToChatIfForbidden(navigate, user, location.pathname);
+  }, [user, location.pathname, navigate]);
 
   if (user === null) {
     return (
@@ -32,9 +40,7 @@ export default function RequirePermission({ children }: Props) {
     );
   }
 
-  if (!canAccessPath(user, location.pathname)) {
-    return <ForbiddenPage />;
-  }
+  if (!allowed) return null;
 
   return <>{children}</>;
 }

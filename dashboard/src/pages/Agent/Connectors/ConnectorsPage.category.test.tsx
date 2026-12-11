@@ -102,7 +102,7 @@ vi.mock("../../../hooks/useCurrentUser", () => ({
   useCurrentUser: () => ({
     id: 1,
     username: "admin",
-    role: "admin",
+    role: "super_admin",
     display_name: "Admin",
     locale: "zh",
   }),

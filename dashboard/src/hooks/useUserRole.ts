@@ -1,4 +1,4 @@
-import { useCurrentUser } from "./useCurrentUser";
+import { useViewUser } from "../context/RoleContext";
 
 /**
  * Fetch the current user's role-template id once on mount.
@@ -6,6 +6,6 @@ import { useCurrentUser } from "./useCurrentUser";
  * callers should treat null as "not admin" to avoid info leaks.
  */
 export function useUserRole(): string | null {
-  const user = useCurrentUser();
+  const user = useViewUser();
   return user?.role ?? null;
 }

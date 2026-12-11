@@ -128,7 +128,7 @@ function canMutatePackage(
     return item.can_write;
   }
   return Boolean(
-    user && (user.role === "admin" || item.created_by === String(user.id)),
+    user && (user.role === "super_admin" || item.created_by === String(user.id)),
   );
 }
 

@@ -155,12 +155,12 @@ async def test_sso_create_then_updates_same_subject(manager: UserManager):
         claims={"preferred_username": "alice", "email": "Alice@Example.com", "name": "Alice"},
     )
 
-    assert user.role == Role.USER
+    assert user.role == Role.MEMBER
     assert "channels" in user.permissions
     row = manager.get_row(user.id)
     assert row is not None
-    assert row.role_name == "用户"
-    assert row.role == "user"
+    assert row.role_name == "普通员工"
+    assert row.role == "member"
     assert row.password_hash is None
     assert row.email == "alice@example.com"
     assert row.display_name == "Alice"

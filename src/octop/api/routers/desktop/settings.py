@@ -8,7 +8,7 @@ from functools import partial
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, field_validator
 
-from octop.api.deps import require_permission
+from octop.api.deps import require_permission, require_super_admin
 from octop.infra.control.desktop.setup import (
     apply_geometry,
     desktop_status,
@@ -34,6 +34,7 @@ class DesktopGeometryRequest(BaseModel):
 async def set_desktop_geometry(
     body: DesktopGeometryRequest,
     _user: User = Depends(require_permission("desktop")),
+    _tier: User = Depends(require_super_admin("desktop")),
 ) -> dict[str, object]:
     """Resize the Linux virtual desktop (restarts Xvnc). Admin only."""
     if desktop_status().platform != "linux":
@@ -48,6 +49,7 @@ async def set_desktop_geometry(
 @router.get("/desktop/geometry")
 async def get_desktop_geometry(
     _user: User = Depends(require_permission("desktop")),
+    _tier: User = Depends(require_super_admin("desktop")),
 ) -> dict[str, object]:
     geometry = read_geometry()
     w, h = parse_geometry(geometry)

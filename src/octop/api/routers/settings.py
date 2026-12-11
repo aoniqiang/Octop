@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 
 from octop.api.common.content_disposition import content_disposition
 from octop.api.common.upload_limit import read_upload_capped
-from octop.api.deps import current_user, get_server, require_permission
+from octop.api.deps import current_user, get_server, require_permission, require_super_admin
 from octop.config import OctopConfig
 from octop.infra.agents.security import tool_execution_may_pause
 from octop.infra.auth.captcha import current_env, load_view, save_settings
@@ -249,6 +249,7 @@ class CaptchaSettingsPut(BaseModel):
 )
 async def get_captcha_settings(
     _admin: User = Depends(require_permission("captcha")),
+    _captcha_tier: User = Depends(require_super_admin("captcha")),
     server: Any = Depends(get_server),
 ) -> CaptchaSettingsResponse:
     """Return the stored captcha catalog. Secrets are never included."""
@@ -268,6 +269,7 @@ async def get_captcha_settings(
 async def put_captcha_settings(
     body: CaptchaSettingsPut,
     admin: User = Depends(require_permission("captcha")),
+    _captcha_tier: User = Depends(require_super_admin("captcha")),
     server: Any = Depends(get_server),
 ) -> CaptchaSettingsResponse:
     """Merge captcha settings. Empty secret keeps the stored ciphertext."""
@@ -308,6 +310,7 @@ class WebauthnSettingsPut(BaseModel):
 )
 async def get_webauthn_settings(
     _admin: User = Depends(require_permission("captcha")),
+    _captcha_tier: User = Depends(require_super_admin("captcha")),
     server: Any = Depends(get_server),
 ) -> WebauthnSettingsResponse:
     """Return configured RP ID and allowed origins. Never derived from Host headers."""
@@ -324,6 +327,7 @@ async def get_webauthn_settings(
 async def put_webauthn_settings(
     body: WebauthnSettingsPut,
     admin: User = Depends(require_permission("captcha")),
+    _captcha_tier: User = Depends(require_super_admin("captcha")),
     server: Any = Depends(get_server),
 ) -> WebauthnSettingsResponse:
     view = save_webauthn_settings(

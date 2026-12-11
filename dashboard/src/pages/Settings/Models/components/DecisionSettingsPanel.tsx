@@ -16,6 +16,8 @@ import {
 } from "antd";
 import { Activity } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useViewUser } from "../../../../context/RoleContext";
+import { canWriteTierSecret } from "../../../../utils/permissions";
 import cx from "classnames";
 import {
   decisionApi,
@@ -212,6 +214,7 @@ function DrawerFields({
   onLayaStatus: (status: LayaStatus) => void;
 }) {
   const { t } = useTranslation();
+  const canWriteSecrets = canWriteTierSecret(useViewUser(), "model_decision");
   const cloud = preset === "jev" || preset === "microsoft";
   const modelRequired = cloud;
   const keyRequired =
@@ -328,6 +331,7 @@ function DrawerFields({
             </AutoComplete>
           )}
         </Form.Item>
+        {canWriteSecrets ? (
         <Form.Item
           label={label(t("models.decisionApiKey"), keyRequired)}
           extra={
@@ -346,9 +350,10 @@ function DrawerFields({
             onChange={(event) => onApiKey(event.target.value)}
           />
         </Form.Item>
+        ) : null}
         {showSavedKey || endpoint.includes("openrouter.ai") ? (
           <div className={styles.guideLinks}>
-            {showSavedKey ? (
+            {showSavedKey && canWriteSecrets ? (
               <Button type="link" size="small" onClick={onUseSavedKey}>
                 {t("models.decisionUseSavedKey")}
               </Button>
@@ -375,6 +380,7 @@ export function DecisionSettingsPanel({
   openRouterProviderId?: number;
 }) {
   const { t } = useTranslation();
+  const canWriteSecrets = canWriteTierSecret(useViewUser(), "model_decision");
   const { message } = App.useApp();
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(true);
@@ -533,9 +539,16 @@ export function DecisionSettingsPanel({
             provider: id,
             endpoint: connection.endpoint,
             model: connection.model,
-            api_key: keep && drafts[id].apiKey ? drafts[id].apiKey : null,
-            source_provider_id:
-              keep && !drafts[id].apiKey ? drafts[id].sourceProviderId : null,
+            api_key: canWriteSecrets
+              ? keep && drafts[id].apiKey
+                ? drafts[id].apiKey
+                : null
+              : undefined,
+            source_provider_id: canWriteSecrets
+              ? keep && !drafts[id].apiKey
+                ? drafts[id].sourceProviderId
+                : null
+              : undefined,
           };
         }),
       });
@@ -745,7 +758,7 @@ export function DecisionSettingsPanel({
                             : t("models.decisionClickToConfigure")}
                         </OctopCardHint>
                       </OctopCardFooterStart>
-                      {drafts[id].endpoint ? (
+                      {canWriteSecrets && drafts[id].endpoint ? (
                         <OctopCardFooterRight>
                           <Button
                             type="text"
@@ -886,15 +899,17 @@ export function DecisionSettingsPanel({
             <Button onClick={() => setEditing(null)}>
               {t("common.cancel")}
             </Button>
-            <Button
-              icon={<Activity size={14} />}
-              loading={editing !== null && testingId === editing}
-              onClick={() => {
-                if (editing) void runTest(editing);
-              }}
-            >
-              {t("models.decisionTest")}
-            </Button>
+            {canWriteSecrets ? (
+              <Button
+                icon={<Activity size={14} />}
+                loading={editing !== null && testingId === editing}
+                onClick={() => {
+                  if (editing) void runTest(editing);
+                }}
+              >
+                {t("models.decisionTest")}
+              </Button>
+            ) : null}
             <Button
               type="primary"
               loading={saving}

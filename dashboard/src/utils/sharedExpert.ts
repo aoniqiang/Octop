@@ -15,7 +15,7 @@ export function canManageExpert(
   agent: SharedExpertAccess,
   user: { role?: string } | null | undefined,
 ): boolean {
-  if (user?.role === "admin") return true;
+  if (user?.role === "super_admin") return true;
   return agent.is_owner !== false;
 }
 

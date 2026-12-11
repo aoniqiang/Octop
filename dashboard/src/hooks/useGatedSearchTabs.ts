@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
-import { useCurrentUser } from "./useCurrentUser";
+import { useViewUser } from "../context/RoleContext";
 import { userCanKey } from "../utils/permissions";
 
 /**
@@ -19,7 +19,7 @@ export function useGatedSearchTabs<T extends string, TTab extends { key: T }>({
   parseTab: (raw: string | null) => T;
   querylessKey: T;
 }) {
-  const user = useCurrentUser();
+  const user = useViewUser();
   const [searchParams, setSearchParams] = useSearchParams();
   const raw = searchParams.get("tab");
   const requested = parseTab(raw);

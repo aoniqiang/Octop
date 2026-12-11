@@ -9,7 +9,7 @@ from typing import Any
 
 from fastapi import APIRouter, Body, Depends
 
-from octop.api.deps import get_server, require_permission
+from octop.api.deps import get_server, require_permission, require_super_admin
 from octop.infra.agents.settings.search import sync_search_settings_env
 from octop.infra.desktop import shell_owned_env_key
 from octop.infra.errors import ErrorCode, OctopError
@@ -22,7 +22,11 @@ from octop.infra.utils.env_file import (
     search_env_changed,
 )
 
-router = APIRouter(prefix="/envs", tags=["envs"])
+router = APIRouter(
+    prefix="/envs",
+    tags=["envs"],
+    dependencies=[Depends(require_super_admin("envs"))],
+)
 logger = logging.getLogger(__name__)
 
 _KEY_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")

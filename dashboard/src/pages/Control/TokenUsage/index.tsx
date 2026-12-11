@@ -64,7 +64,7 @@ export default function TokenUsagePage() {
   const locale = i18n.language || "zh";
   const isMobile = useIsMobile();
   const userRole = useUserRole();
-  const isAdmin = userRole === "admin";
+  const isAdmin = userRole === "super_admin";
   const { agents: liveAgents } = useAgent();
   const { mode, palette, customColor } = useTheme();
   const isDark = mode === "dark";

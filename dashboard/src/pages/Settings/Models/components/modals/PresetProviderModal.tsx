@@ -8,6 +8,8 @@ import { message } from "@/utils/antdMessage";
 
 import { Download, Zap } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useViewUser } from "../../../../../context/RoleContext";
+import { canWriteTierSecret } from "../../../../../utils/permissions";
 import { request } from "../../../../../api/request";
 import { enrichWizardModel, inferInputModalities } from "../../wizardModelMeta";
 import type {
@@ -54,6 +56,7 @@ export function PresetProviderModal({
   onSaved,
 }: PresetProviderModalProps) {
   const { t } = useTranslation();
+  const canWriteSecrets = canWriteTierSecret(useViewUser(), "providers");
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
   const [fetchingModels, setFetchingModels] = useState(false);
@@ -378,12 +381,16 @@ export function PresetProviderModal({
       }
     >
       {isCodexOAuth ? (
-        <CodexOAuthConnect
-          onSuccess={async () => {
-            await onSaved();
-            onClose();
-          }}
-        />
+        canWriteSecrets ? (
+          <CodexOAuthConnect
+            onSuccess={async () => {
+              await onSaved();
+              onClose();
+            }}
+          />
+        ) : (
+          <p>{t("rolePreview.secretHidden")}</p>
+        )
       ) : (
         <>
           <SetupDrawerSteps current={setupStep} />
@@ -413,30 +420,33 @@ export function PresetProviderModal({
               <Input placeholder={preset.base_url || "https://..."} />
             </Form.Item>
 
-            <Form.Item
-              name="api_key"
-              label="API Key"
-              extra={
-                isMagpie && !isMagpieDefaultBaseUrl(baseUrlValue)
-                  ? t("models.magpieRemoteKey")
-                  : undefined
-              }
-              rules={[
-                {
-                  required: true,
-                  message: t("models.pleaseEnterApiKey"),
-                },
-              ]}
-            >
-              <Input.Password
-                placeholder={apiKeyPlaceholder}
-                visibilityToggle
-              />
-            </Form.Item>
+            {canWriteSecrets ? (
+              <Form.Item
+                name="api_key"
+                label="API Key"
+                extra={
+                  isMagpie && !isMagpieDefaultBaseUrl(baseUrlValue)
+                    ? t("models.magpieRemoteKey")
+                    : undefined
+                }
+                rules={[
+                  {
+                    required: true,
+                    message: t("models.pleaseEnterApiKey"),
+                  },
+                ]}
+              >
+                <Input.Password
+                  placeholder={apiKeyPlaceholder}
+                  visibilityToggle
+                />
+              </Form.Item>
+            ) : null}
 
             {preset.protocol === "openai" ? <StreamUsageAdvanced /> : null}
           </Form>
 
+          {canWriteSecrets ? (
           <div style={{ marginBottom: 16 }}>
             <Button
               icon={<Zap size={14} />}
@@ -457,6 +467,7 @@ export function PresetProviderModal({
               <TestStreamHint />
             ) : null}
           </div>
+          ) : null}
 
           <Divider orientation="left" style={{ fontSize: 13 }}>
             {t("models.manageModels")}

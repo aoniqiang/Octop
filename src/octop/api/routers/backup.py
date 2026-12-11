@@ -15,7 +15,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from octop.api.common.content_disposition import content_disposition
-from octop.api.deps import get_server, require_permission
+from octop.api.deps import get_server, require_permission, require_super_admin
 from octop.config import BackupConfig, DatabaseConfig, load_config
 from octop.infra.backup.auto import (
     AUTO_BACKUP_JOB_ID,
@@ -60,7 +60,7 @@ from octop.infra.utils.paths import PathLayout
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(require_super_admin("backup"))])
 
 _MAX_IMPORT_BYTES = 512 * 1024 * 1024
 

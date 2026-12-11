@@ -16,7 +16,7 @@ import { Plus, RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import PageShell from "../../../layouts/PageShell";
-import { useCurrentUser } from "../../../hooks/useCurrentUser";
+import { useViewUser } from "../../../context/RoleContext";
 import { userCan } from "../../../utils/permissions";
 import { useProviders, type ProviderRow } from "./useProviders";
 import { isEmbeddingProvider, providerHasCredential } from "./useProviders";
@@ -81,7 +81,7 @@ const { Title } = Typography;
 
 export default function ModelsPage() {
   const { t } = useTranslation();
-  const user = useCurrentUser();
+  const user = useViewUser();
   const canProviders = userCan(user, "providers");
   const canOllama = userCan(user, "ollama_models");
   const canOnnx = userCan(user, "onnx_models");

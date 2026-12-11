@@ -150,7 +150,7 @@ describe("OnboardingGuide", () => {
   });
 
   it("offers the experts page at the end when the user can open it", async () => {
-    userRef.current = { role: "admin", permissions: [] };
+    userRef.current = { role: "super_admin", permissions: [] };
     const user = userEvent.setup();
     renderGuide();
 

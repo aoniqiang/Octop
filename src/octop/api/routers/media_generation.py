@@ -7,7 +7,7 @@ from typing import Any, Literal
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
-from octop.api.deps import get_server, require_permission
+from octop.api.deps import assert_secret_writer, get_server, require_admin, require_permission
 from octop.infra.agents.settings.media_generation import (
     MEDIA_PROVIDER_PRESETS,
     MediaGenerationSettings,
@@ -16,7 +16,7 @@ from octop.infra.agents.settings.media_generation import (
     MediaProviderUpdate,
 )
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(require_admin("model_generation"))])
 
 
 class MediaProviderPresetResponse(BaseModel):
@@ -176,6 +176,15 @@ async def get_media_generation_settings(
     return _response(server.app_runtime.agent_registry.media_generation.load())
 
 
+def _media_writes_secret(providers: list[MediaProviderBody]) -> bool:
+    for item in providers:
+        if item.clear_api_key:
+            return True
+        if item.api_key is not None and str(item.api_key).strip():
+            return True
+    return False
+
+
 @router.put(
     "",
     summary="Update media generation settings",
@@ -187,9 +196,11 @@ async def get_media_generation_settings(
 )
 async def put_media_generation_settings(
     body: MediaGenerationSettingsBody,
-    _: Any = Depends(require_permission("model_generation")),
+    user: Any = Depends(require_permission("model_generation")),
     server: Any = Depends(get_server),
 ) -> MediaGenerationSettingsResponse:
+    if _media_writes_secret(body.providers):
+        assert_secret_writer(user, "model_generation")
     view = await server.app_runtime.agent_registry.save_media_generation(
         enabled=body.enabled,
         providers=[item.to_domain() for item in body.providers],
@@ -211,9 +222,11 @@ async def put_media_generation_settings(
 )
 async def test_media_generation_provider(
     body: MediaGenerationTestBody,
-    _: Any = Depends(require_permission("model_generation")),
+    user: Any = Depends(require_permission("model_generation")),
     server: Any = Depends(get_server),
 ) -> MediaGenerationTestResponse:
+    if _media_writes_secret([body.provider]):
+        assert_secret_writer(user, "model_generation")
     store = server.app_runtime.agent_registry.media_generation
     provider = body.provider.to_domain()
     if body.kind == "credentials":
@@ -237,9 +250,11 @@ async def test_media_generation_provider(
 )
 async def fetch_media_generation_models(
     body: MediaGenerationFetchModelsBody,
-    _: Any = Depends(require_permission("model_generation")),
+    user: Any = Depends(require_permission("model_generation")),
     server: Any = Depends(get_server),
 ) -> MediaGenerationFetchModelsResponse:
+    if _media_writes_secret([body.provider]):
+        assert_secret_writer(user, "model_generation")
     store = server.app_runtime.agent_registry.media_generation
     result = await store.fetch_models(body.provider.to_domain())
     raw_image = result.get("image_models")

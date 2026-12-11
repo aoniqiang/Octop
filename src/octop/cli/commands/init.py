@@ -136,7 +136,7 @@ def init(
             user_repo.create(
                 username=username,
                 password_hash=hash_password(password or ""),
-                role="admin",
+                role="super_admin",
                 display_name=display_name,
             )
     finally:

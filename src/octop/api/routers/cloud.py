@@ -9,7 +9,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
-from octop.api.deps import current_user, get_server, require_permission
+from octop.api.deps import current_user, get_server, require_permission, require_super_admin
 from octop.infra.cloud.tencent import (
     CRED_REFRESH_SAFE_S,
     CloudCredential,
@@ -32,8 +32,13 @@ from octop.infra.cloud.tencent import (
     tccli_credential_path_for_user,
 )
 
-# Same gate as the workbench cloud tab. Admin bypasses inside ``user_has_permission``.
-router = APIRouter(dependencies=[Depends(require_permission("cloud"))])
+# Same gate as the workbench cloud tab. Builtin admin and member are refused.
+router = APIRouter(
+    dependencies=[
+        Depends(require_permission("cloud")),
+        Depends(require_super_admin("cloud")),
+    ]
+)
 
 
 class CallbackBody(BaseModel):

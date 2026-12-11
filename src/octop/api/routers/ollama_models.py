@@ -14,7 +14,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from octop.api.deps import get_server, require_permission
+from octop.api.deps import get_server, require_admin, require_permission
 from octop.api.routers.ollama_download_store import (
     DownloadTask,
     DownloadTaskStatus,
@@ -27,7 +27,11 @@ from octop.api.routers.ollama_download_store import (
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/ollama-models", tags=["ollama"])
+router = APIRouter(
+    prefix="/ollama-models",
+    tags=["ollama"],
+    dependencies=[Depends(require_admin("ollama_models"))],
+)
 
 
 class OllamaDownloadRequest(BaseModel):

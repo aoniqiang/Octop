@@ -238,7 +238,7 @@ function canManageKnowledgeBase(
   user: OctopUser | null,
 ): boolean {
   return Boolean(
-    user && (user.role === "admin" || base.owner_user_id === user.id),
+    user && (user.role === "super_admin" || base.owner_user_id === user.id),
   );
 }
 

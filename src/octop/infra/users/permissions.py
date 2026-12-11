@@ -494,6 +494,23 @@ BASELINE_PERMISSIONS: set[str] = {
     if perm.assignable and perm.category in {"settings", "nav"}
 }
 
+# Middle ``admin`` template. Model and provider configuration, plus day-to-day
+# user management. Secret writes, advanced settings, and remote/cloud stay out
+# so ``require_super_admin`` still has something to refuse.
+ADMIN_TIER_PERMISSIONS: frozenset[str] = frozenset(
+    {
+        "users",
+        "user_groups",
+        "providers",
+        "ollama_models",
+        "onnx_models",
+        "model_generation",
+        "model_decision",
+        "voice",
+        "search",
+    }
+)
+
 
 def expand_permission_grants(keys: list[str]) -> list[str]:
     """Replace retired umbrella keys with the tab keys they cover.
@@ -515,7 +532,7 @@ def expand_permission_grants(keys: list[str]) -> list[str]:
 
 
 def assert_can_assign_permissions(actor: PermissionUser, permissions: list[str]) -> None:
-    """Non-admin actors may only grant permissions they themselves hold."""
+    """Non-super-admin actors may only grant permissions they themselves hold."""
     if actor.is_admin:
         return
     held = set(expand_permission_grants(list(actor.permissions or [])))
@@ -531,8 +548,9 @@ def assert_can_assign_permissions(actor: PermissionUser, permissions: list[str])
 def user_has_permission(user: PermissionUser, key: str) -> bool:
     """Return True if ``user`` may access the module ``key``.
 
-    Unknown keys are denied. ``admin`` bypasses everything. A retired umbrella
-    still grants its tabs, and any tab satisfies the umbrella.
+    Unknown keys are denied. ``super_admin`` (``user.is_admin``) bypasses
+    everything. A retired umbrella still grants its tabs, and any tab
+    satisfies the umbrella.
     """
     if key not in PERMISSIONS:
         return False
@@ -561,7 +579,7 @@ def validate_permission_keys(keys: list[str]) -> list[str]:
 
 
 def effective_permissions(user: PermissionUser) -> list[str]:
-    """Permissions to expose on ``/auth/me`` / login (admin gets the picker catalog)."""
+    """Permissions to expose on ``/auth/me`` / login (super admin gets the catalog)."""
     if user.is_admin:
         return sorted(ASSIGNABLE_PERMISSION_KEYS)
     return expand_permission_grants(list(user.permissions or []))

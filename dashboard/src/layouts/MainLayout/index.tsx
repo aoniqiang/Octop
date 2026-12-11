@@ -30,6 +30,7 @@ import {
 } from "../../utils/railShortcuts";
 import { readNavCollapsed, writeNavCollapsed } from "../navCollapsed";
 import RequirePermission from "../../components/RequirePermission";
+import RoleSwitcherWidget from "../../components/RoleSwitcherWidget";
 import { routeNeedsPermission } from "../../utils/permissions";
 import { useLayoutMode } from "../../context/LayoutModeContext";
 import { useDashboardPushToast } from "../../hooks/useDashboardPushToast";
@@ -440,6 +441,7 @@ export default function MainLayout() {
             </div>
           </div>
         </div>
+        <RoleSwitcherWidget />
       </BackupOperationProvider>
     </ServiceRestartProvider>
   );

@@ -49,7 +49,7 @@ from octop.infra.control.mobile.h264 import (
 )
 from octop.infra.control.mobile.setup import mobile_status
 from octop.infra.users.identity import User
-from octop.infra.users.permissions import user_has_permission
+from octop.api.deps import allows_super_surface
 from octop.infra.utils.locale import resolve_request_locale
 
 logger = logging.getLogger(__name__)
@@ -545,7 +545,7 @@ async def mobile_stream_ws(
             )
             await websocket.close(code=4001, reason=f"auth failed: {exc}")
             return
-        if not user_has_permission(user, "mobile"):
+        if not allows_super_surface(user, "mobile"):
             await websocket.close(code=4003, reason="permission required")
             return
 

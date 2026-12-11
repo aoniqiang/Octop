@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends, Request
 
-from octop.api.deps import require_permission
+from octop.api.deps import require_permission, require_super_admin
 from octop.infra.control.desktop.session import active_session_count, session_limit
 from octop.infra.control.desktop.setup import desktop_status
 from octop.infra.users.identity import User
@@ -17,6 +17,7 @@ router = APIRouter()
 async def get_desktop_status(
     request: Request,
     _user: User = Depends(require_permission("desktop")),
+    _tier: User = Depends(require_super_admin("desktop")),
 ) -> dict[str, object]:
     locale = resolve_request_locale(request)
     status = desktop_status(locale=locale)
