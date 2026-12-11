@@ -1,0 +1,1 @@
+import{j as jsxRuntimeExports}from"./vendor-react.CIGPucN4.js";import{B as BridgeSettingsPanel}from"./index.f_MOo5Mx.js";import"./vendor-antd.DT930e5d.js";import"./vendor-utils.BTjDpTU5.js";import"./vendor-icons.C30N67Hv.js";function BridgePage(){return jsxRuntimeExports.jsx(BridgeSettingsPanel,{asPage:!0})}export{BridgePage as default};
