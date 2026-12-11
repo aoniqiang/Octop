@@ -82,6 +82,7 @@ import { preferencesApi } from "../../../api/modules/preferences";
 import type { SidebarNavLayout } from "../../../layouts/sidebarNavLayout";
 import { buildPermissionPickerGroups } from "./permissionPickerLayout";
 import { useCardTableView } from "../../../hooks/useCardTableView";
+import { useViewUser } from "../../../context/RoleContext";
 import { useSetCurrentUser } from "../../../hooks/useCurrentUser";
 import { useIsMobile } from "../../../hooks/useIsMobile";
 import { useServerTimezone } from "../../../hooks/useServerTimezone";
@@ -380,7 +381,12 @@ function UserRoleField({
     selectedRole?.user_role_name === snapshotName;
   const visibleRoles =
     actorIsAdmin === false
-      ? roles.filter((role) => role.system_role !== "admin")
+      ? roles.filter(
+          (role) =>
+            role.system_role !== "admin" &&
+            role.user_role_id !== "admin" &&
+            role.user_role_id !== "super_admin",
+        )
       : roles;
   const committedId = useRef<string | null>(
     (form.getFieldValue("role") as string | null | undefined) ?? null,
@@ -1442,7 +1448,7 @@ function PermissionSummary({
   permLabelByKey: Map<string, string>;
 }) {
   const { t } = useTranslation();
-  if (row.role === "admin") {
+  if (row.role === "super_admin") {
     return (
       <span className={cx(styles.permBadge, styles.permBadgeAll)}>
         {t("adminUsers.permAll")}
@@ -1787,7 +1793,8 @@ export default function UsersListPanel() {
   const [resetSubmitting, setResetSubmitting] = useState(false);
   const [resetForm] = Form.useForm<ResetValues>();
   const [currentUserId, setCurrentUserId] = useState<number | null>(null);
-  const [actorIsAdmin, setActorIsAdmin] = useState(true);
+  const viewUser = useViewUser();
+  const actorIsAdmin = viewUser?.role === "super_admin";
   const [agentDrawerUser, setAgentDrawerUser] = useState<UserRow | null>(null);
   const [editAgent, setEditAgent] = useState<OctopAgent | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
@@ -1840,7 +1847,7 @@ export default function UsersListPanel() {
   );
 
   const isSelfAdmin = useCallback(
-    (row: UserRow) => row.id === currentUserId && row.role === "admin",
+    (row: UserRow) => row.id === currentUserId && row.role === "super_admin",
     [currentUserId],
   );
 
@@ -2135,11 +2142,9 @@ export default function UsersListPanel() {
       .me()
       .then((u) => {
         setCurrentUserId(u.id);
-        setActorIsAdmin(u.role === "admin");
       })
       .catch(() => {
         setCurrentUserId(null);
-        setActorIsAdmin(false);
       });
     request<PermissionCatalogItem[]>("/users/permissions")
       .then(setPermCatalog)
@@ -2223,7 +2228,8 @@ export default function UsersListPanel() {
             ? { directory: true }
             : { password: values.password }),
           role: values.role,
-          permissions: values.role === "admin" ? [] : values.permissions ?? [],
+          permissions:
+            values.role === "super_admin" ? [] : values.permissions ?? [],
           role_name: values.role_name?.trim() || null,
           ...policyPayload(values, { workspaceRootAllowed }),
           create_default_expert: Boolean(values.create_default_expert),
@@ -2335,9 +2341,10 @@ export default function UsersListPanel() {
     patch: Partial<Pick<UserRow, "role" | "disabled" | "permissions">>,
   ): Promise<boolean> => {
     if (
-      patch.role === "user" &&
       row.id === currentUserId &&
-      row.role === "admin"
+      row.role === "super_admin" &&
+      patch.role &&
+      patch.role !== "super_admin"
     ) {
       message.warning(t("adminUsers.demoteSelf"));
       return false;
@@ -2365,7 +2372,8 @@ export default function UsersListPanel() {
           display_name: values.display_name?.trim() || null,
           email: values.email?.trim() || null,
           role: values.role,
-          permissions: values.role === "admin" ? [] : values.permissions ?? [],
+          permissions:
+            values.role === "super_admin" ? [] : values.permissions ?? [],
           role_name: values.role_name?.trim() || null,
           ...policyPayload(values, { workspaceRootAllowed }),
         }),
@@ -2761,6 +2769,9 @@ export default function UsersListPanel() {
               fixed: isMobile ? undefined : "right",
               render: (_, row) => (
                 <Space size={4}>
+                  {actorIsAdmin ||
+                  (row.role !== "admin" && row.role !== "super_admin") ? (
+                    <>
                   <Tooltip title={t("common.edit")}>
                     <button
                       type="button"
@@ -2784,6 +2795,8 @@ export default function UsersListPanel() {
                       <KeyRound size={14} />
                     </button>
                   </Tooltip>
+                    </>
+                  ) : null}
                   <Popconfirm
                     title={t("adminUsers.mfaResetConfirm", {
                       username: row.username,
@@ -3064,7 +3077,7 @@ export default function UsersListPanel() {
               shouldUpdate={(prev, cur) => prev.role !== cur.role}
             >
               {({ getFieldValue }) => {
-                const isAdminRole = getFieldValue("role") === "admin";
+                const isAdminRole = getFieldValue("role") === "super_admin";
                 if (isAdminRole) {
                   return (
                     <div className={styles.permAdminHint}>
@@ -3303,7 +3316,7 @@ export default function UsersListPanel() {
               shouldUpdate={(prev, cur) => prev.role !== cur.role}
             >
               {({ getFieldValue }) => {
-                const isAdminRole = getFieldValue("role") === "admin";
+                const isAdminRole = getFieldValue("role") === "super_admin";
                 if (isAdminRole) {
                   return (
                     <div className={styles.permAdminHint}>

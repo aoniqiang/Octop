@@ -8,7 +8,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from octop.api.deps import get_server, require_permission
+from octop.api.deps import get_server, require_permission, require_super_admin
 from octop.infra.control.mobile.adb import device_info, list_devices
 from octop.infra.control.mobile.agent_control import (
     get_mobile_agent_control,
@@ -39,6 +39,7 @@ async def get_mobile_status(
     request: Request,
     server: Any = Depends(get_server),
     _user: User = Depends(require_permission("mobile")),
+    _tier: User = Depends(require_super_admin("mobile")),
 ) -> dict[str, object]:
     locale = resolve_request_locale(request)
     status = mobile_status(server.services.config, locale=locale)
@@ -74,6 +75,7 @@ async def get_mobile_status(
 async def get_mobile_device_info(
     device: str,
     _user: User = Depends(require_permission("mobile")),
+    _tier: User = Depends(require_super_admin("mobile")),
 ) -> dict[str, object]:
     serial = device.strip()
     if not serial:
@@ -90,6 +92,7 @@ async def get_mobile_device_info(
 @router.get("/mobile/agent-control", summary="Get agent mobile-device binding")
 async def get_agent_control(
     _user: User = Depends(require_permission("mobile")),
+    _tier: User = Depends(require_super_admin("mobile")),
 ) -> dict[str, object]:
     return _agent_control_payload()
 
@@ -98,6 +101,7 @@ async def get_agent_control(
 async def put_agent_control(
     body: MobileAgentControlBody,
     _user: User = Depends(require_permission("mobile")),
+    _tier: User = Depends(require_super_admin("mobile")),
 ) -> dict[str, object]:
     if body.enabled:
         devices = list_devices()

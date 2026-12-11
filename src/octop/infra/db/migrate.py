@@ -1232,6 +1232,7 @@ def _ensure_user_role_schema(db: DatabasePool) -> None:
         _create_user_role_table(db)
     _ensure_column(db, "user_role", "description", "TEXT")
     _ensure_column(db, "user_role", "avatar_icon", "TEXT")
+    _migrate_builtin_role_ids(db)
     _seed_user_roles(db)
 
 
@@ -1301,44 +1302,235 @@ def _create_user_role_table(db: DatabasePool) -> None:
         )
 
 
-def _seed_user_roles(db: DatabasePool) -> None:
-    """Ensure locked built-in admin and user role templates exist.
+_ROLE_IDENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
-    Both ids are immutable product constants matching ``users.role`` values.
-    Existing users are never rewritten.
+
+def _row_value(row: Any, key: str, index: int = 0) -> Any:
+    if row is None:
+        return None
+    if isinstance(row, Mapping):
+        return row[key]
+    try:
+        return row[key]
+    except (KeyError, IndexError, TypeError):
+        return row[index]
+
+
+def _role_reference_columns(db: DatabasePool) -> list[tuple[str, str]]:
+    """Columns that store a ``user_role.user_role_id``.
+
+    ``users.role`` and ``user_invites.role`` are plain text today (LDAP
+    provisioning writes ``users.role``). Discovered foreign keys are included
+    so a later constraint does not break the rename.
+    """
+    found: list[tuple[str, str]] = []
+    for table, column in (("users", "role"), ("user_invites", "role")):
+        if _table_exists(db, table) and column in _table_columns(db, table):
+            found.append((table, column))
+    for item in _foreign_keys_to_user_role(db):
+        if item not in found:
+            found.append(item)
+    return found
+
+
+def _foreign_keys_to_user_role(db: DatabasePool) -> list[tuple[str, str]]:
+    out: list[tuple[str, str]] = []
+    with db.connect() as conn:
+        if db.dialect == "postgresql":
+            rows = conn.execute(
+                "SELECT kcu.table_name AS table_name, kcu.column_name AS column_name "
+                "FROM information_schema.table_constraints AS tc "
+                "JOIN information_schema.key_column_usage AS kcu "
+                "ON tc.constraint_name = kcu.constraint_name "
+                "AND tc.table_schema = kcu.table_schema "
+                "JOIN information_schema.constraint_column_usage AS ccu "
+                "ON ccu.constraint_name = tc.constraint_name "
+                "AND ccu.table_schema = tc.table_schema "
+                "WHERE tc.constraint_type = 'FOREIGN KEY' "
+                "AND tc.table_schema = current_schema() "
+                "AND ccu.table_name = 'user_role' "
+                "AND ccu.column_name = 'user_role_id'"
+            ).fetchall()
+            for row in rows:
+                table = str(_row_value(row, "table_name", 0))
+                column = str(_row_value(row, "column_name", 1))
+                if _ROLE_IDENT.fullmatch(table) and _ROLE_IDENT.fullmatch(column):
+                    out.append((table, column))
+            return out
+        tables = conn.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'"
+        ).fetchall()
+        for table_row in tables:
+            table = str(_row_value(table_row, "name", 0))
+            if not _ROLE_IDENT.fullmatch(table):
+                continue
+            for fk in conn.execute(f"PRAGMA foreign_key_list({table})").fetchall():
+                ref_table = str(_row_value(fk, "table", 2))
+                ref_column = str(_row_value(fk, "to", 4))
+                column = str(_row_value(fk, "from", 3))
+                if ref_table == "user_role" and ref_column == "user_role_id":
+                    if _ROLE_IDENT.fullmatch(column):
+                        out.append((table, column))
+    return out
+
+
+def _free_role_name(conn: Any, candidates: tuple[str, ...]) -> str:
+    for name in candidates:
+        row = conn.execute(
+            "SELECT user_role_id FROM user_role WHERE user_role_name = ?",
+            (name,),
+        ).fetchone()
+        if row is None:
+            return name
+    base = candidates[0]
+    suffix = 2
+    while True:
+        name = f"{base} ({suffix})"
+        row = conn.execute(
+            "SELECT user_role_id FROM user_role WHERE user_role_name = ?",
+            (name,),
+        ).fetchone()
+        if row is None:
+            return name
+        suffix += 1
+
+
+def _migrate_builtin_role_ids(db: DatabasePool) -> None:
+    """Rename legacy builtin ids without a new schema version.
+
+    Order inside one transaction: insert the new template, retarget
+    ``users.role`` / invites / foreign keys, then delete the old row.
+    Re-entrant: a second pass sees the destination and does nothing.
+    ``admin`` is renamed only while ``super_admin`` is still absent, so the
+    middle-tier ``admin`` inserted afterwards is left alone.
     """
     if not _table_exists(db, "user_role"):
         return
-    from octop.infra.users.permissions import BASELINE_PERMISSIONS
+    _rename_role_template(
+        db,
+        "admin",
+        "super_admin",
+        ("超级管理员", "超级管理员 (内置)"),
+    )
+    _rename_role_template(
+        db,
+        "user",
+        "member",
+        ("普通员工", "普通员工 (内置)"),
+    )
 
+
+def _rename_role_template(
+    db: DatabasePool,
+    old_id: str,
+    new_id: str,
+    names: tuple[str, ...],
+) -> None:
+    with db.connect() as conn:
+        destination = conn.execute(
+            "SELECT id FROM user_role WHERE user_role_id = ?",
+            (new_id,),
+        ).fetchone()
+        source = conn.execute(
+            "SELECT * FROM user_role WHERE user_role_id = ?",
+            (old_id,),
+        ).fetchone()
+    if destination is not None or source is None:
+        return
+    refs = _role_reference_columns(db)
+    with db.transaction() as conn:
+        destination = conn.execute(
+            "SELECT id FROM user_role WHERE user_role_id = ?",
+            (new_id,),
+        ).fetchone()
+        source = conn.execute(
+            "SELECT * FROM user_role WHERE user_role_id = ?",
+            (old_id,),
+        ).fetchone()
+        if destination is not None or source is None:
+            return
+        now = int(time.time())
+        conn.execute(
+            "INSERT INTO user_role("
+            "user_role_id, user_role_name, description, permissions, policies, "
+            "avatar_icon, created_at, updated_at"
+            ") VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                new_id,
+                _free_role_name(conn, names),
+                _row_value(source, "description", 3),
+                _row_value(source, "permissions", 4) or "[]",
+                _row_value(source, "policies", 5) or "[]",
+                _row_value(source, "avatar_icon", 6),
+                int(_row_value(source, "created_at", 7) or now),
+                now,
+            ),
+        )
+        for table, column in refs:
+            if not (_ROLE_IDENT.fullmatch(table) and _ROLE_IDENT.fullmatch(column)):
+                continue
+            if not _table_exists(db, table) or column not in _table_columns(db, table):
+                continue
+            conn.execute(
+                f"UPDATE {table} SET {column} = ? WHERE {column} = ?",
+                (new_id, old_id),
+            )
+        conn.execute("DELETE FROM user_role WHERE user_role_id = ?", (old_id,))
+
+
+def _insert_role_if_missing(
+    db: DatabasePool,
+    role_id: str,
+    names: tuple[str, ...],
+    permissions: str,
+) -> None:
+    with db.connect() as conn:
+        existing = conn.execute(
+            "SELECT id FROM user_role WHERE user_role_id = ?",
+            (role_id,),
+        ).fetchone()
+    if existing is not None:
+        return
     ts = int(time.time())
-    with db.connect() as conn:
-        admin = conn.execute(
+    with db.transaction() as conn:
+        existing = conn.execute(
             "SELECT id FROM user_role WHERE user_role_id = ?",
-            ("admin",),
+            (role_id,),
         ).fetchone()
-    if admin is None:
-        with db.transaction() as conn:
-            conn.execute(
-                "INSERT INTO user_role("
-                "user_role_id, user_role_name, permissions, policies, created_at, updated_at"
-                ") VALUES ('admin', ?, '[]', '[]', ?, ?)",
-                ("管理员", ts, ts),
-            )
-    with db.connect() as conn:
-        user = conn.execute(
-            "SELECT id FROM user_role WHERE user_role_id = ?",
-            ("user",),
-        ).fetchone()
-    if user is None:
-        payload = json.dumps(sorted(BASELINE_PERMISSIONS), ensure_ascii=False)
-        with db.transaction() as conn:
-            conn.execute(
-                "INSERT INTO user_role("
-                "user_role_id, user_role_name, permissions, policies, created_at, updated_at"
-                ") VALUES ('user', ?, ?, '[]', ?, ?)",
-                ("用户", payload, ts, ts),
-            )
+        if existing is not None:
+            return
+        conn.execute(
+            "INSERT INTO user_role("
+            "user_role_id, user_role_name, permissions, policies, created_at, updated_at"
+            ") VALUES (?, ?, ?, '[]', ?, ?)",
+            (role_id, _free_role_name(conn, names), permissions, ts, ts),
+        )
+
+
+def _seed_user_roles(db: DatabasePool) -> None:
+    """Ensure the three builtin templates exist. Never rewrites an existing row.
+
+    ``super_admin`` keeps an empty permission list (the bypass lives on the
+    role id). ``member`` starts from the baseline set. ``admin`` is the middle
+    tier. Legacy ``user`` is not recreated.
+    """
+    if not _table_exists(db, "user_role"):
+        return
+    from octop.infra.users.permissions import ADMIN_TIER_PERMISSIONS, BASELINE_PERMISSIONS
+
+    _insert_role_if_missing(db, "super_admin", ("超级管理员", "超级管理员 (内置)"), "[]")
+    _insert_role_if_missing(
+        db,
+        "member",
+        ("普通员工", "普通员工 (内置)"),
+        json.dumps(sorted(BASELINE_PERMISSIONS), ensure_ascii=False),
+    )
+    _insert_role_if_missing(
+        db,
+        "admin",
+        ("管理员", "管理员 (内置)"),
+        json.dumps(sorted(ADMIN_TIER_PERMISSIONS), ensure_ascii=False),
+    )
 
 
 def _ensure_thread_message_projection_schema(db: DatabasePool) -> None:

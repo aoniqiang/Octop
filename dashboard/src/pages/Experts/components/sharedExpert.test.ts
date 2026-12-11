@@ -15,7 +15,10 @@ describe("canReadAgentRuntimeStatus", () => {
 
   it("allows the owner and an admin, and skips a shared viewer", () => {
     expect(canReadAgentRuntimeStatus(shared, { role: "user" })).toBe(false);
-    expect(canReadAgentRuntimeStatus(shared, { role: "admin" })).toBe(true);
+    expect(canReadAgentRuntimeStatus(shared, { role: "super_admin" })).toBe(
+      true,
+    );
+    expect(canReadAgentRuntimeStatus(shared, { role: "admin" })).toBe(false);
     expect(
       canReadAgentRuntimeStatus(
         { is_shared: true, is_owner: true },
@@ -29,7 +32,8 @@ describe("canManageExpert", () => {
   const others = { is_shared: false, is_owner: false };
 
   it("lets an admin manage another user's expert", () => {
-    expect(canManageExpert(others, { role: "admin" })).toBe(true);
+    expect(canManageExpert(others, { role: "super_admin" })).toBe(true);
+    expect(canManageExpert(others, { role: "admin" })).toBe(false);
     expect(canManageExpert(others, { role: "user" })).toBe(false);
     expect(canManageExpert({ is_owner: true }, { role: "user" })).toBe(true);
   });

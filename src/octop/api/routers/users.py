@@ -154,10 +154,15 @@ def _row_to_dict(
     mfa_active = False
     if server is not None and getattr(server, "services", None) is not None:
         mfa_active = MfaService(server.services).has_verified_factor(int(r.id))
+    role = str(r.role)
+    if server is not None and getattr(server, "services", None) is not None:
+        from octop.infra.db.repos.user_roles import present_stored_role
+
+        role = present_stored_role(server.services.db, role)
     return {
         "id": r.id,
         "username": r.username,
-        "role": r.role,
+        "role": role,
         "display_name": r.display_name,
         "email": r.email,
         "has_password": r.password_hash is not None,
@@ -194,12 +199,12 @@ def _user_avatar_url(server: Any, user_id: int) -> str | None:
 
 
 def _require_admin_to_grant_admin(actor: Any, role_id: str) -> None:
-    if role_id != Role.ADMIN:
+    if role_id not in {Role.ADMIN, Role.SUPER_ADMIN}:
         return
     if not bool(getattr(actor, "is_admin", False)):
         raise OctopError(
             ErrorCode.FORBIDDEN,
-            "only an administrator can assign the administrator account",
+            "only a super administrator can assign an administrator account",
         )
 
 
@@ -211,6 +216,8 @@ def _resolve_role_template(
     from octop.infra.users.permissions import PERMISSIONS
 
     cleaned = (role_id or "").strip()
+    if cleaned == Role.USER:
+        cleaned = Role.MEMBER
     if not cleaned:
         raise OctopError(ErrorCode.FORBIDDEN, "role is required", status=400)
     role = UserRoleRepo(server.services.db).get(cleaned)
@@ -371,7 +378,7 @@ async def create_user(
         server, body.role
     )
     _require_admin_to_grant_admin(actor, role_id)
-    if role_id == Role.ADMIN:
+    if role_id == Role.SUPER_ADMIN:
         permissions: list[str] = []
     elif "permissions" in body.model_fields_set:
         permissions = list(body.permissions)
@@ -587,7 +594,9 @@ async def patch_user(
         # An administrator account keeps full access. The form stores that as
         # an empty permission list, which is not a removal of user management.
         stays_admin = (
-            body.role == Role.ADMIN if body.role is not None else str(row.role) == Role.ADMIN
+            body.role == Role.SUPER_ADMIN
+            if body.role is not None
+            else str(row.role) == Role.SUPER_ADMIN
         )
         if not stays_admin:
             _assert_not_last_user_manager(
@@ -600,7 +609,7 @@ async def patch_user(
         role_id, template_name, template_perms, template_policies = _resolve_role_template(
             server, body.role
         )
-        if user_id == actor.id and role_id != Role.ADMIN:
+        if user_id == actor.id and role_id != Role.SUPER_ADMIN:
             raise OctopError(ErrorCode.FORBIDDEN, "cannot demote yourself")
         _require_admin_to_grant_admin(actor, role_id)
         await server.user_manager.set_role(row.username, role_id)
@@ -609,7 +618,7 @@ async def patch_user(
         if body.permissions is None:
             await server.user_manager.set_permissions(
                 row.username,
-                [] if role_id == Role.ADMIN else template_perms,
+                [] if role_id == Role.SUPER_ADMIN else template_perms,
             )
         # Always replace policies from the new template; body fields overlay below.
         await server.user_manager.set_resource_policy(

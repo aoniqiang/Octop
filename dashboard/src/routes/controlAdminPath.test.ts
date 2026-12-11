@@ -151,8 +151,11 @@ describe("pathPermissionKeys", () => {
     ).toBe(true);
     expect(canAccessPath(user, "/admin/users")).toBe(false);
     expect(canAccessPath({ role: "admin", permissions: [] }, "/acp")).toBe(
-      true,
+      false,
     );
+    expect(
+      canAccessPath({ role: "super_admin", permissions: [] }, "/acp"),
+    ).toBe(true);
     expect(
       canAccessPath(
         { role: "user", permissions: ["knowledge_bases"] },

@@ -29,20 +29,20 @@ def test_seeded_roles_leave_existing_users_unchanged(tmp_path: Path) -> None:
 
     roles = UserRoleRepo(db)
     admin = roles.get("admin")
-    user = roles.get("user")
+    member = roles.get("member")
     assert admin is not None and admin.user_role_name == "管理员"
     assert admin.policies == []
-    assert user is not None
-    assert set(user.permissions) == set(BASELINE_PERMISSIONS)
-    assert user.policies == []
-    assert frozenset({"admin", "user"}) == BUILTIN_USER_ROLE_IDS
+    assert member is not None
+    assert set(member.permissions) == set(BASELINE_PERMISSIONS)
+    assert member.policies == []
+    assert frozenset({"super_admin", "admin", "member"}) == BUILTIN_USER_ROLE_IDS
 
     # Built-in templates can be deleted at the repo layer, but migrate re-seeds them.
-    assert roles.delete("user") is True
+    assert roles.delete("member") is True
     roles.delete("admin")
     run_migrations(db)
     assert roles.get("admin") is not None
-    assert roles.get("user") is not None
+    assert roles.get("member") is not None
     again = users.get(uid)
     assert again is not None
     assert again.role_name is None
@@ -66,7 +66,7 @@ def test_role_repo_roundtrip(tmp_path: Path) -> None:
         policies=[("token_quota", "10")],
     )
     assert created.user_role_id
-    assert created.user_role_id not in {"admin", "user"}
+    assert created.user_role_id not in {"super_admin", "admin", "member", "user"}
     loaded = roles.get_by_name("分析师")
     assert loaded is not None
     assert loaded.description == "分析角色"
@@ -87,15 +87,15 @@ def test_cli_and_seed_follow_preset_user_role(tmp_path: Path) -> None:
         role="user",
         home=home,
     )
-    assert created["role"] == "user"
+    assert created["role"] == "member"
     db = SqlitePool(home / "octop.db")
     row = UserRepo(db).get_by_username("cliuser")
     assert row is not None
-    assert row.role == "user"
-    assert row.role_name == "用户"
+    assert row.role == "member"
+    assert row.role_name == "普通员工"
     assert set(row.permissions) == set(BASELINE_PERMISSIONS)
 
     assignment = seeded_user_role_assignment(db)
     assert assignment is not None
-    assert assignment[0] == "user"
+    assert assignment[0] == "member"
     db.close()

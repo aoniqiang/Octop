@@ -94,6 +94,11 @@ class UserManager:
         self._login_max_attempts = max(1, services.config.login_max_attempts)
         self._login_lockout_seconds = max(60, services.config.login_lockout_seconds)
 
+    def _present_role(self, role: str) -> str:
+        from octop.infra.db.repos.user_roles import present_stored_role
+
+        return present_stored_role(self._services.db, role)
+
     def replace_services(self, services: SharedServices) -> None:
         """Point at a new SharedServices (control-plane DB rebind during setup)."""
         self._services = services
@@ -108,7 +113,7 @@ class UserManager:
                 user = User(
                     id=row.id,
                     username=row.username,
-                    role=str(row.role),
+                    role=self._present_role(str(row.role)),
                     display_name=row.display_name,
                     locale=normalize_locale(row.locale),
                     permissions=list(row.permissions),
@@ -161,7 +166,7 @@ class UserManager:
         except ValueError as exc:
             raise OctopError(ErrorCode.FORBIDDEN, str(exc), status=400) from exc
         normalized_email = parse_optional_email(email)
-        role_id = str(role)
+        role_id = self._present_role(str(role))
         async with self._lock:
             if self._services.user_repo.get_by_username(username) is not None:
                 raise OctopError(
@@ -275,7 +280,7 @@ class UserManager:
                 from octop.infra.db.repos.user_roles import seeded_user_role_assignment
 
                 assignment = seeded_user_role_assignment(self._services.db)
-                sso_role_id = assignment[0] if assignment else Role.USER
+                sso_role_id = self._present_role(assignment[0] if assignment else Role.MEMBER)
                 sso_role_name = assignment[1] if assignment else None
                 sso_permissions = list(assignment[2]) if assignment else []
                 sso_policies = list(assignment[3]) if assignment else []
@@ -290,7 +295,7 @@ class UserManager:
                         uid = self._services.user_repo.create(
                             username=username,
                             password_hash=None,
-                            role=sso_role_id,
+                            role=self._present_role(sso_role_id),
                             display_name=display_name,
                             email=email,
                             sso_provider_id=provider_id,
@@ -316,7 +321,7 @@ class UserManager:
                         user = User(
                             id=uid,
                             username=username,
-                            role=sso_role_id,
+                            role=self._present_role(sso_role_id),
                             display_name=display_name,
                             permissions=list(sso_permissions),
                         )
@@ -342,7 +347,7 @@ class UserManager:
                 user = User(
                     id=row.id,
                     username=row.username,
-                    role=str(row.role),
+                    role=self._present_role(str(row.role)),
                     display_name=row.display_name,
                     locale=normalize_locale(row.locale),
                     permissions=list(row.permissions),
@@ -399,7 +404,7 @@ class UserManager:
                 cached = User(
                     id=row.id,
                     username=row.username,
-                    role=str(row.role),
+                    role=self._present_role(str(row.role)),
                     display_name=row.display_name,
                     locale=normalize_locale(row.locale),
                     permissions=list(row.permissions),
@@ -441,7 +446,7 @@ class UserManager:
         user = User(
             id=row.id,
             username=row.username,
-            role=str(row.role),
+            role=self._present_role(str(row.role)),
             display_name=row.display_name,
             locale=normalize_locale(row.locale),
             permissions=list(row.permissions),
@@ -520,7 +525,7 @@ class UserManager:
             user = User(
                 id=row.id,
                 username=row.username,
-                role=str(row.role),
+                role=self._present_role(str(row.role)),
                 display_name=row.display_name,
                 locale=normalize_locale(row.locale),
                 permissions=list(row.permissions),
@@ -702,7 +707,7 @@ class UserManager:
         row = self._services.user_repo.get_by_username(username)
         if row is None:
             raise OctopError(ErrorCode.NOT_FOUND, "user not found")
-        role_id = str(role)
+        role_id = self._present_role(str(role))
         self._services.user_repo.set_role(row.id, role_id)
         async with self._lock:
             current = self._users.get(username)
@@ -823,7 +828,7 @@ class UserManager:
         user = User(
             id=row.id,
             username=row.username,
-            role=str(row.role),
+            role=self._present_role(str(row.role)),
             display_name=row.display_name,
             locale=normalize_locale(row.locale),
             permissions=list(row.permissions),

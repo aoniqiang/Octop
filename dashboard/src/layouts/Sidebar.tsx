@@ -10,6 +10,7 @@ import { useTheme } from "../context/ThemeContext";
 import { useLayoutMode } from "../context/LayoutModeContext";
 import { useDesktopChromeStyle } from "../hooks/useDesktopChrome";
 import { useUserRole } from "../hooks/useUserRole";
+import { useViewUser } from "../context/RoleContext";
 import { useCurrentUser, useSetCurrentUser } from "../hooks/useCurrentUser";
 import { useUpdateStatus } from "../hooks/useUpdateStatus";
 import { prefetchRoute } from "../routes/prefetch";
@@ -233,7 +234,7 @@ function NavItemButton({
           }}
         >
           {t(item.labelKey)}
-          {item.key === "admin-advanced" && role === "admin" && hasUpdate ? (
+          {item.key === "admin-advanced" && role === "super_admin" && hasUpdate ? (
             <span className={styles.navUpdateBadge}>
               {t("nav.newVersionBadge", "有新版本")}
             </span>
@@ -427,6 +428,7 @@ export default function Sidebar({
   const { isDark } = useTheme();
   const role = useUserRole();
   const user = useCurrentUser();
+  const viewUser = useViewUser();
   const setUser = useSetCurrentUser();
   const { hasUpdate } = useUpdateStatus();
   const { mobileEnabled } = useServerCapabilities();
@@ -437,8 +439,8 @@ export default function Sidebar({
   const showChatRailToggle = !isMinimal;
   const chatRailOpen = showChatRailToggle && onChatPath && chatSidebarOpen;
   const catalog = useMemo(
-    () => buildNavSections(user, { mobileEnabled }),
-    [user, mobileEnabled],
+    () => buildNavSections(viewUser, { mobileEnabled }),
+    [viewUser, mobileEnabled],
   );
   const [savedLayout, setSavedLayout] = useState<SidebarNavLayout | null>(null);
   const [customizerOpen, setCustomizerOpen] = useState(false);

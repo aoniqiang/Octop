@@ -23,6 +23,7 @@ from octop.infra.auth.tokens import decode_token as decode_token
 from octop.infra.auth.tokens import sign_token as sign_token
 from octop.infra.errors import ErrorCode, OctopError
 from octop.infra.extensions import extension_public_paths
+from octop.infra.users.identity import tier_of
 from octop.infra.users.permissions import PERMISSIONS, user_has_permission
 
 if TYPE_CHECKING:
@@ -275,8 +276,8 @@ async def current_user(
 def require_permission(key: str) -> Callable[..., Awaitable[User]]:
     """Dependency factory: require the module permission ``key``.
 
-    ``admin`` is bypassed inside ``user_has_permission``. Unknown keys fail
-    fast at construction so typos cannot silently grant access.
+    ``super_admin`` is bypassed inside ``user_has_permission``. Unknown keys
+    fail fast at construction so typos cannot silently grant access.
     """
     if key not in PERMISSIONS:
         raise RuntimeError(f"unknown permission key: {key}")
@@ -311,12 +312,80 @@ def require_any_permission(*keys: str) -> Callable[..., Awaitable[User]]:
     return _dep
 
 
-def require_admin() -> Callable[..., Awaitable[User]]:
-    """Dependency factory: require the admin role (no module key)."""
+def allows_super_surface(user: User, permission: str | None = None) -> bool:
+    """Super-admin tier, or a custom role that holds ``permission``.
+
+    Builtin ``admin`` and ``member`` are refused even when the permission key
+    is on their template. A custom ULID is not subject to that wall.
+    """
+    tier = tier_of(user.role)
+    if tier == "super_admin" or user.is_admin:
+        return True
+    if tier is None and permission is not None:
+        return user_has_permission(user, permission)
+    return False
+
+
+def allows_admin_surface(user: User, permission: str | None = None) -> bool:
+    """Admin tier or above, or a custom role that holds ``permission``.
+
+    Builtin ``member`` is refused. Custom ULID roles are not.
+    """
+    tier = tier_of(user.role)
+    if tier in {"super_admin", "admin"} or user.is_admin:
+        return True
+    if tier is None and permission is not None:
+        return user_has_permission(user, permission)
+    return False
+
+
+def assert_secret_writer(user: User, permission: str) -> None:
+    """Refuse provider-secret writes from anyone below super admin."""
+    if not allows_super_surface(user, permission):
+        raise OctopError(ErrorCode.FORBIDDEN, "super admin required")
+
+
+def require_super_admin(permission: str | None = None) -> Callable[..., Awaitable[User]]:
+    """Require the super-admin tier.
+
+    When ``permission`` is set, a custom role template that holds that key is
+    allowed. Builtin admin and member are always refused.
+    """
+    if permission is not None and permission not in PERMISSIONS:
+        raise RuntimeError(f"unknown permission key: {permission}")
 
     async def _dep(user: User = Depends(current_user)) -> User:
-        if not user.is_admin:
-            raise OctopError(ErrorCode.FORBIDDEN, "admin required")
-        return user
+        if allows_super_surface(user, permission):
+            return user
+        if permission is not None and tier_of(user.role) is None:
+            raise OctopError(
+                ErrorCode.FORBIDDEN,
+                "permission required",
+                details={"permission": permission},
+            )
+        raise OctopError(ErrorCode.FORBIDDEN, "super admin required")
+
+    return _dep
+
+
+def require_admin(permission: str | None = None) -> Callable[..., Awaitable[User]]:
+    """Require the admin tier or super admin.
+
+    When ``permission`` is set, a custom role template that holds that key is
+    allowed. Builtin member is refused.
+    """
+    if permission is not None and permission not in PERMISSIONS:
+        raise RuntimeError(f"unknown permission key: {permission}")
+
+    async def _dep(user: User = Depends(current_user)) -> User:
+        if allows_admin_surface(user, permission):
+            return user
+        if permission is not None and tier_of(user.role) is None:
+            raise OctopError(
+                ErrorCode.FORBIDDEN,
+                "permission required",
+                details={"permission": permission},
+            )
+        raise OctopError(ErrorCode.FORBIDDEN, "admin required")
 
     return _dep

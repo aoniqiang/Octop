@@ -397,7 +397,7 @@ it("keeps global management links under the dashboard deployment prefix", async 
         user={{
           id: 1,
           username: "admin",
-          role: "admin",
+          role: "super_admin",
           display_name: null,
           locale: "zh",
         }}

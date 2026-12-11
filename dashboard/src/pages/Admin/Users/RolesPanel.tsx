@@ -218,7 +218,12 @@ export default function RolesPanel() {
     (row: UserRole) => {
       const stored = row.description?.trim();
       if (stored) return stored;
-      if (row.user_role_id === "admin" || row.user_role_id === "user") {
+      if (
+        row.user_role_id === "super_admin" ||
+        row.user_role_id === "admin" ||
+        row.user_role_id === "member" ||
+        row.user_role_id === "user"
+      ) {
         return userRoleDescription(row, t);
       }
       return "";

@@ -35,10 +35,20 @@ export interface UserRoleWriteBody {
   avatar_icon?: string | null;
 }
 
+export const SUPER_ADMIN_ROLE_ID = "super_admin";
 export const SEEDED_ADMIN_ROLE_ID = "admin";
+export const MEMBER_ROLE_ID = "member";
 export const SEEDED_USER_ROLE_ID = "user";
+const SUPER_ADMIN_ROLE_NAME = "超级管理员";
 const SEEDED_ADMIN_ROLE_NAME = "管理员";
+const MEMBER_ROLE_NAME = "普通员工";
 const SEEDED_USER_ROLE_NAME = "用户";
+const BUILTIN_ROLE_IDS = new Set([
+  SUPER_ADMIN_ROLE_ID,
+  SEEDED_ADMIN_ROLE_ID,
+  MEMBER_ROLE_ID,
+  SEEDED_USER_ROLE_ID,
+]);
 
 export const userRolesApi = {
   list: () => request<UserRole[]>("/users/roles"),
@@ -81,10 +91,22 @@ export function userRoleLabel(
   t: TFunction,
 ): string {
   if (
+    role.user_role_id === SUPER_ADMIN_ROLE_ID &&
+    role.user_role_name === SUPER_ADMIN_ROLE_NAME
+  ) {
+    return t("adminUsers.seedRoleSuperAdmin");
+  }
+  if (
     role.user_role_id === SEEDED_ADMIN_ROLE_ID &&
     role.user_role_name === SEEDED_ADMIN_ROLE_NAME
   ) {
     return t("adminUsers.seedRoleAdmin");
+  }
+  if (
+    role.user_role_id === MEMBER_ROLE_ID &&
+    role.user_role_name === MEMBER_ROLE_NAME
+  ) {
+    return t("adminUsers.seedRoleMember");
   }
   if (
     role.user_role_id === SEEDED_USER_ROLE_ID &&
@@ -97,10 +119,16 @@ export function userRoleLabel(
 
 export function userRoleDescription(role: UserRole, t: TFunction): string {
   if (role.description) return role.description;
-  if (role.user_role_id === SEEDED_ADMIN_ROLE_ID) {
+  if (role.user_role_id === SUPER_ADMIN_ROLE_ID) {
     return t("adminUsers.seedRoleAdminDescription");
   }
-  if (role.user_role_id === SEEDED_USER_ROLE_ID) {
+  if (role.user_role_id === SEEDED_ADMIN_ROLE_ID) {
+    return t("adminUsers.seedRoleMiddleAdminDescription");
+  }
+  if (
+    role.user_role_id === MEMBER_ROLE_ID ||
+    role.user_role_id === SEEDED_USER_ROLE_ID
+  ) {
     return t("adminUsers.seedRoleUserDescription");
   }
   return t("adminUsers.roleDescriptionEmpty");
@@ -138,8 +166,7 @@ export function userRoleDrift(
   const roleId = row.role?.trim() || null;
   if (
     roleId &&
-    roleId !== SEEDED_ADMIN_ROLE_ID &&
-    roleId !== SEEDED_USER_ROLE_ID &&
+    !BUILTIN_ROLE_IDS.has(roleId) &&
     !roles.some((item) => item.user_role_id === roleId)
   ) {
     return "missing";

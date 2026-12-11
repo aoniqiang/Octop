@@ -26,6 +26,8 @@ import {
   Zap,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useViewUser } from "../../../context/RoleContext";
+import { canWriteTierSecret } from "../../../utils/permissions";
 import {
   OctopCard,
   OctopCardFlag,
@@ -136,7 +138,10 @@ export function buildProviderDraft(
   };
 }
 
-function providerInput(provider: MediaProviderDraft): MediaProviderInput {
+function providerInput(
+  provider: MediaProviderDraft,
+  omitSecret = false,
+): MediaProviderInput {
   return {
     id: provider.id,
     provider: provider.provider,
@@ -149,7 +154,7 @@ function providerInput(provider: MediaProviderDraft): MediaProviderInput {
     image_model: provider.image_model,
     video_model: provider.video_model,
     three_d_model: provider.three_d_model,
-    api_key: provider.api_key.trim() || null,
+    api_key: omitSecret ? undefined : provider.api_key.trim() || null,
   };
 }
 
@@ -283,6 +288,10 @@ function ModelSelector({
 
 export function MediaGenerationSettingsPanel() {
   const { t } = useTranslation();
+  const canWriteSecrets = canWriteTierSecret(
+    useViewUser(),
+    "model_generation",
+  );
   const { modal } = App.useApp();
   const [form] = Form.useForm<ProviderFormValues>();
   const [config, setConfig] = useState<MediaGenerationDraft | null>(null);
@@ -334,7 +343,9 @@ export function MediaGenerationSettingsPanel() {
       try {
         const saved = await mediaGenerationApi.save({
           enabled: next.enabled,
-          providers: next.providers.map(providerInput),
+          providers: next.providers.map((provider) =>
+            providerInput(provider, !canWriteSecrets),
+          ),
           default_image_provider: next.default_image_provider,
           default_video_provider: next.default_video_provider,
           default_three_d_provider: next.default_three_d_provider,
@@ -351,7 +362,7 @@ export function MediaGenerationSettingsPanel() {
         setSaving(false);
       }
     },
-    [t],
+    [t, canWriteSecrets],
   );
 
   const makeProvider = useCallback(
@@ -882,6 +893,7 @@ export function MediaGenerationSettingsPanel() {
                     </span>
                   </OctopCardFooterStart>
                   <OctopCardFooterRight>
+                    {canWriteSecrets ? (
                     <Tooltip title={t("mediaGeneration.testCredentials")}>
                       <Button
                         type="text"
@@ -896,6 +908,7 @@ export function MediaGenerationSettingsPanel() {
                         }}
                       />
                     </Tooltip>
+                    ) : null}
                     <Tooltip title={t("mediaGeneration.editProvider")}>
                       <Button
                         type="text"
@@ -1093,6 +1106,7 @@ export function MediaGenerationSettingsPanel() {
           >
             <Input />
           </Form.Item>
+          {canWriteSecrets ? (
           <Form.Item
             name="api_key"
             label={t("mediaGeneration.apiKey")}
@@ -1122,6 +1136,7 @@ export function MediaGenerationSettingsPanel() {
               }
             />
           </Form.Item>
+          ) : null}
 
           <div
             style={{
@@ -1235,6 +1250,7 @@ export function MediaGenerationSettingsPanel() {
             )}
           </div>
 
+          {canWriteSecrets ? (
           <div className={styles.testActions}>
             <Button
               icon={<RefreshCw size={14} />}
@@ -1292,6 +1308,7 @@ export function MediaGenerationSettingsPanel() {
               </Button>
             )}
           </div>
+          ) : null}
 
           <Alert
             type="warning"

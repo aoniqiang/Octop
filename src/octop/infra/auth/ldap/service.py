@@ -23,7 +23,11 @@ from octop.infra.auth.ldap.config import (
 )
 from octop.infra.auth.sso.crypto import decrypt_secret, encrypt_secret
 from octop.infra.db.repos.sso import SsoProviderRow
-from octop.infra.db.repos.user_roles import ADMIN_USER_ROLE_ID, role_assignment_for
+from octop.infra.db.repos.user_roles import (
+    SUPER_ADMIN_USER_ROLE_ID,
+    present_stored_role,
+    role_assignment_for,
+)
 from octop.infra.db.services import SharedServices
 from octop.infra.errors import ErrorCode, OctopError
 from octop.infra.users.email import normalize_email
@@ -248,7 +252,7 @@ class LdapAuthService:
                 config.subject_attribute,
             )
         wants_admin = identity.is_member_of(config.admin_groups)
-        template_id = ADMIN_USER_ROLE_ID if wants_admin else Role.USER.value
+        template_id = SUPER_ADMIN_USER_ROLE_ID if wants_admin else Role.MEMBER.value
         assignment = role_assignment_for(self._services.db, template_id)
         role_id, role_name, permissions, policies = self._role_defaults(assignment, template_id)
         username = allocate_username(
@@ -288,7 +292,7 @@ class LdapAuthService:
         user = User(
             id=uid,
             username=username,
-            role=role_id,
+            role=present_stored_role(self._services.db, role_id),
             display_name=identity.display_name,
             permissions=list(permissions),
         )
@@ -335,7 +339,7 @@ class LdapAuthService:
             id=row.id,
             username=row.username,
             # ``users.role`` holds a role-template id, which may be a custom one.
-            role=str(row.role),
+            role=present_stored_role(self._services.db, str(row.role)),
             display_name=row.display_name,
             locale=normalize_locale(row.locale),
             permissions=list(row.permissions),

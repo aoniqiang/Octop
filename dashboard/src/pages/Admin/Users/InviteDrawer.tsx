@@ -35,7 +35,7 @@ import {
 import { message } from "@/utils/antdMessage";
 import { apiErrorMessage, parseApiError } from "../../../utils/apiError";
 import { copyText } from "../../../utils/copyText";
-import { useCurrentUser } from "../../../hooks/useCurrentUser";
+import { useViewUser } from "../../../context/RoleContext";
 import { useServerTimezone } from "../../../hooks/useServerTimezone";
 import { formatServerDateTime } from "../../../utils/formatMessageTime";
 import styles from "./index.module.less";
@@ -64,22 +64,32 @@ interface InviteFormValues {
   role?: string;
 }
 
+function rolesForActor(loaded: UserRole[], actorIsSuper: boolean): UserRole[] {
+  if (actorIsSuper) return loaded;
+  return loaded.filter(
+    (role) =>
+      role.system_role !== "admin" &&
+      role.user_role_id !== "admin" &&
+      role.user_role_id !== "super_admin",
+  );
+}
+
 function presetInviteRoleId(
   loaded: UserRole[],
-  actorIsAdmin: boolean,
+  actorIsSuper: boolean,
 ): string | undefined {
-  const pool = actorIsAdmin
-    ? loaded
-    : loaded.filter((role) => role.system_role !== "admin");
-  return pool.find((role) => role.user_role_id === SEEDED_USER_ROLE_ID)
-    ?.user_role_id;
+  const pool = rolesForActor(loaded, actorIsSuper);
+  return (
+    pool.find((role) => role.user_role_id === "member") ??
+    pool.find((role) => role.user_role_id === SEEDED_USER_ROLE_ID)
+  )?.user_role_id;
 }
 
 export default function InviteDrawer({ open, onClose }: InviteDrawerProps) {
   const { t } = useTranslation();
   const timeZone = useServerTimezone();
-  const currentUser = useCurrentUser();
-  const actorIsAdmin = currentUser?.role === "admin";
+  const viewUser = useViewUser();
+  const actorIsAdmin = viewUser?.role === "super_admin";
   const [loading, setLoading] = useState(false);
   const [creating, setCreating] = useState(false);
   const [rows, setRows] = useState<InviteRow[]>([]);
@@ -244,10 +254,7 @@ export default function InviteDrawer({ open, onClose }: InviteDrawerProps) {
           ]}
         >
           <Select
-            options={(actorIsAdmin
-              ? roles
-              : roles.filter((role) => role.system_role !== "admin")
-            ).map((role) => ({
+            options={rolesForActor(roles, actorIsAdmin).map((role) => ({
               value: role.user_role_id,
               label: userRoleLabel(role, t),
             }))}

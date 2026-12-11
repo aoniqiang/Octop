@@ -7,7 +7,7 @@ from typing import Any, Literal
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
-from octop.api.deps import get_server, require_permission
+from octop.api.deps import get_server, require_admin, require_permission
 from octop.infra.agents.settings.search import (
     KimiSearchRegion,
     delete_kimi_search_settings,
@@ -17,7 +17,11 @@ from octop.infra.agents.settings.search import (
 from octop.infra.errors import ErrorCode, OctopError
 from octop.infra.utils.search_probe import probe_search_provider
 
-router = APIRouter(prefix="/search", tags=["search"])
+router = APIRouter(
+    prefix="/search",
+    tags=["search"],
+    dependencies=[Depends(require_admin("search"))],
+)
 
 
 class SearchSettingsResponse(BaseModel):

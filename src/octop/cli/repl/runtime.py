@@ -76,7 +76,16 @@ class CliChatSession:
         user_row = (
             self._server.services.user_repo.get(self._user_id) if self._server.services else None
         )
-        user_is_admin = bool(user_row and user_row.role == "admin")
+        from octop.infra.db.repos.user_roles import present_stored_role
+        from octop.infra.users.identity import is_super_admin_role
+
+        user_is_admin = bool(
+            user_row
+            and self._server.services
+            and is_super_admin_role(
+                present_stored_role(self._server.services.db, user_row.role)
+            )
+        )
 
         tid, sk = await prepare_cli_turn(
             self._gateway.thread_registry,

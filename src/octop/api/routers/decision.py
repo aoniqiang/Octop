@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-from octop.api.deps import get_server, require_permission
+from octop.api.deps import assert_secret_writer, get_server, require_admin, require_permission
 from octop.infra.agents.settings.decision import DecisionSettings
 from octop.infra.agents.settings.laya_runtime import get_laya_runtime
 from octop.infra.errors import ErrorCode, OctopError
@@ -18,7 +18,7 @@ from octop.infra.users.permissions import user_has_permission
 from octop.infra.utils.locale import resolve_request_locale
 from octop.infra.utils.secret_fields import Secret, blank_secret
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(require_admin("model_decision"))])
 
 
 class DecisionServiceResponse(BaseModel):
@@ -185,6 +185,15 @@ async def get_decision_settings(
     return _view(server.app_runtime.agent_registry.decision.load())
 
 
+def _decision_writes_secret(body: DecisionSettingsBody | DecisionTestBody) -> bool:
+    if "api_key" in body.model_fields_set or getattr(body, "source_provider_id", None):
+        return True
+    for item in getattr(body, "services", None) or []:
+        if "api_key" in item.model_fields_set or item.source_provider_id:
+            return True
+    return False
+
+
 @router.put("/settings/decision", summary="Update the decision-model switch")
 async def put_decision_settings(
     body: DecisionSettingsBody,
@@ -192,6 +201,8 @@ async def put_decision_settings(
     server: Any = Depends(get_server),
 ) -> DecisionSettingsResponse:
     """Save the switch and rebuild running agents so the middleware mounts or unmounts."""
+    if _decision_writes_secret(body):
+        assert_secret_writer(user, "model_decision")
     services = None
     if body.services is not None:
         services = []
@@ -231,6 +242,8 @@ async def test_decision_settings(
     server: Any = Depends(get_server),
 ) -> dict[str, Any]:
     """Send one yes/no question. A probability in the reply means the endpoint is reachable."""
+    if _decision_writes_secret(body):
+        assert_secret_writer(user, "model_decision")
     return cast(
         dict[str, Any],
         await server.app_runtime.agent_registry.probe_decision(

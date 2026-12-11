@@ -13,6 +13,8 @@ import { message } from "@/utils/antdMessage";
 
 import { Activity, Check } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useViewUser } from "../../../context/RoleContext";
+import { canWriteTierSecret } from "../../../utils/permissions";
 import {
   OctopCard,
   OctopCardDesc,
@@ -51,6 +53,7 @@ interface ConfigureState {
 /** Voice provider settings panel — embeddable in the Models page tab. */
 export function VoiceSettingsPanel() {
   const { t } = useTranslation();
+  const canWriteSecrets = canWriteTierSecret(useViewUser(), "voice");
   const [presets, setPresets] = useState<VoicePreset[]>([]);
   const [providers, setProviders] = useState<VoiceProviderRow[]>([]);
   const [active, setActive] = useState({ stt: "browser", tts: "browser" });
@@ -163,17 +166,19 @@ export function VoiceSettingsPanel() {
       kind: preset.kind,
       capability: preset.capability,
       base_url: baseUrl,
-      api_key:
-        preset.kind === "tencent"
+      api_key: canWriteSecrets
+        ? preset.kind === "tencent"
           ? secretId && secretKey
             ? `${secretId}:${secretKey}`
             : null
-          : apiKey || null,
+          : apiKey || null
+        : undefined,
       extra_json: JSON.stringify(extra),
     };
   };
 
   const validateCredentials = () => {
+    if (!canWriteSecrets) return true;
     if (!configure?.preset.requires_key) return true;
     const complete =
       configure.preset.kind === "tencent"
@@ -398,7 +403,7 @@ export function VoiceSettingsPanel() {
         }
       >
         <Form layout="vertical">
-          {configure?.preset.kind === "tencent" && (
+          {canWriteSecrets && configure?.preset.kind === "tencent" && (
             <>
               <div className={styles.drawerHint}>{t("voice.tencentHint")}</div>
               <Form.Item label="SecretId" required>
@@ -440,6 +445,7 @@ export function VoiceSettingsPanel() {
           {configure?.preset.kind === "openai" && (
             <>
               <div className={styles.drawerHint}>{t("voice.openaiHint")}</div>
+              {canWriteSecrets ? (
               <Form.Item label="API Key" required>
                 <Input.Password
                   placeholder="API Key"
@@ -447,6 +453,7 @@ export function VoiceSettingsPanel() {
                   onChange={(e) => setApiKey(e.target.value)}
                 />
               </Form.Item>
+              ) : null}
               <Form.Item label={t("voice.mimoEndpoint")}>
                 <Select
                   value="https://api.openai.com/v1"
@@ -480,6 +487,7 @@ export function VoiceSettingsPanel() {
                   ]}
                 />
               </Form.Item>
+              {canWriteSecrets ? (
               <Form.Item label="API Key" required>
                 <Input.Password
                   placeholder="API Key (sk-... / tp-...)"
@@ -487,6 +495,7 @@ export function VoiceSettingsPanel() {
                   onChange={(e) => setApiKey(e.target.value)}
                 />
               </Form.Item>
+              ) : null}
               {configure.preset.capability === "tts" && (
                 <Form.Item label={t("voice.mimoVoice")}>
                   <Select

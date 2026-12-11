@@ -7,10 +7,10 @@ from typing import Any, cast
 from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, Field
 
-from octop.api.deps import get_server, require_permission
+from octop.api.deps import get_server, require_permission, require_super_admin
 from octop.infra.utils.locale import resolve_request_locale
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(require_super_admin("observability"))])
 
 
 class LangfuseConfigResponse(BaseModel):

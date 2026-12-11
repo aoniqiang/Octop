@@ -7,6 +7,8 @@ import { message } from "@/utils/antdMessage";
 
 import { Download, Zap } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useViewUser } from "../../../../../context/RoleContext";
+import { canWriteTierSecret } from "../../../../../utils/permissions";
 import { request } from "../../../../../api/request";
 import type { ProviderModel, ProviderRow } from "../../useProviders";
 import { isEmbeddingModel, isRerankModel } from "../../useProviders";
@@ -47,6 +49,7 @@ export function CustomProviderModal({
   purpose = "chat",
 }: CustomProviderModalProps) {
   const { t } = useTranslation();
+  const canWriteSecrets = canWriteTierSecret(useViewUser(), "providers");
   const embeddingLane = purpose === "embedding";
   const kinds = embeddingLane ? EMBEDDING_KINDS : CHAT_KINDS;
   const [saving, setSaving] = useState(false);
@@ -338,23 +341,27 @@ export function CustomProviderModal({
           <Input placeholder="https://api.openai.com/v1" />
         </Form.Item>
 
-        <Form.Item name="api_key" label="API Key">
-          <Input.Password placeholder="sk-..." visibilityToggle />
-        </Form.Item>
+        {canWriteSecrets ? (
+          <>
+            <Form.Item name="api_key" label="API Key">
+              <Input.Password placeholder="sk-..." visibilityToggle />
+            </Form.Item>
 
-        {kind === "openai" && (
-          <Form.Item style={{ marginBottom: 12 }}>
-            <Button
-              icon={<Download size={14} />}
-              loading={fetchingModels}
-              onClick={() => void handleFetchModels()}
-            >
-              {fetchingModels
-                ? t("models.fetchingModels")
-                : t("models.fetchModels")}
-            </Button>
-          </Form.Item>
-        )}
+            {kind === "openai" && (
+              <Form.Item style={{ marginBottom: 12 }}>
+                <Button
+                  icon={<Download size={14} />}
+                  loading={fetchingModels}
+                  onClick={() => void handleFetchModels()}
+                >
+                  {fetchingModels
+                    ? t("models.fetchingModels")
+                    : t("models.fetchModels")}
+                </Button>
+              </Form.Item>
+            )}
+          </>
+        ) : null}
 
         <Form.Item name="note" label={t("models.noteLabel")}>
           <Input.TextArea rows={2} placeholder={t("models.notePlaceholder")} />
@@ -363,6 +370,7 @@ export function CustomProviderModal({
         {kind === "openai" && !embeddingLane ? <StreamUsageAdvanced /> : null}
       </Form>
 
+      {canWriteSecrets ? (
       <div style={{ marginBottom: 16 }}>
         <Button
           size="small"
@@ -426,6 +434,7 @@ export function CustomProviderModal({
         )}
         {kind === "openai" && !embeddingLane ? <TestStreamHint /> : null}
       </div>
+      ) : null}
 
       <Divider orientation="left" style={{ fontSize: 13 }}>
         {t("models.manageModels")}

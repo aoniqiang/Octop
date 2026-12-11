@@ -1,10 +1,15 @@
 import { render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { OctopUser } from "../api/modules/auth";
 import { CurrentUserProvider } from "../hooks/useCurrentUser";
+import { message } from "../utils/antdMessage";
 import RequirePermission from "./RequirePermission";
+
+vi.mock("../utils/antdMessage", () => ({
+  message: { warning: vi.fn(), success: vi.fn(), error: vi.fn(), info: vi.fn() },
+}));
 
 const setUser = vi.fn();
 
@@ -12,9 +17,17 @@ function renderGuard(pathname: string, user: OctopUser | null) {
   return render(
     <MemoryRouter initialEntries={[pathname]}>
       <CurrentUserProvider user={user} setUser={setUser}>
-        <RequirePermission>
-          <div data-testid="protected-content">Allowed</div>
-        </RequirePermission>
+        <Routes>
+          <Route path="/chat" element={<div data-testid="chat-home">chat</div>} />
+          <Route
+            path="*"
+            element={
+              <RequirePermission>
+                <div data-testid="protected-content">Allowed</div>
+              </RequirePermission>
+            }
+          />
+        </Routes>
       </CurrentUserProvider>
     </MemoryRouter>,
   );
@@ -22,6 +35,7 @@ function renderGuard(pathname: string, user: OctopUser | null) {
 
 afterEach(() => {
   setUser.mockClear();
+  vi.mocked(message.warning).mockClear();
 });
 
 describe("RequirePermission", () => {
@@ -31,24 +45,25 @@ describe("RequirePermission", () => {
     expect(screen.queryByTestId("protected-content")).toBeNull();
   });
 
-  it("普通用户缺少路径权限时展示无权限页", () => {
+  it("普通用户缺少路径权限时提示并回到对话", () => {
     const user = {
       id: "u1",
       username: "alice",
-      role: "user",
+      role: "member",
       permissions: ["tasks"],
     } as OctopUser;
 
     renderGuard("/admin/users", user);
     expect(screen.queryByTestId("protected-content")).toBeNull();
-    expect(screen.getByText("common.noPermission")).toBeInTheDocument();
+    expect(screen.getByTestId("chat-home")).toBeInTheDocument();
+    expect(message.warning).toHaveBeenCalled();
   });
 
-  it("具备对应模块权限或管理员角色时正常渲染子内容", () => {
+  it("具备对应模块权限或超级管理员角色时正常渲染子内容", () => {
     const permittedUser = {
       id: "u2",
       username: "bob",
-      role: "user",
+      role: "member",
       permissions: ["tasks"],
     } as OctopUser;
 
@@ -60,8 +75,8 @@ describe("RequirePermission", () => {
 
     const adminUser = {
       id: "u3",
-      username: "admin",
-      role: "admin",
+      username: "root",
+      role: "super_admin",
       permissions: [],
     } as OctopUser;
 
@@ -69,5 +84,6 @@ describe("RequirePermission", () => {
     expect(screen.getByTestId("protected-content")).toHaveTextContent(
       "Allowed",
     );
+    expect(message.warning).not.toHaveBeenCalled();
   });
 });

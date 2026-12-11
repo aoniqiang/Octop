@@ -28,7 +28,7 @@ from octop.infra.control.desktop.session import (
 from octop.infra.control.desktop.setup import desktop_status
 from octop.infra.errors import ErrorCode, OctopError
 from octop.infra.users.identity import User
-from octop.infra.users.permissions import user_has_permission
+from octop.api.deps import allows_super_surface
 from octop.infra.utils.locale import resolve_request_locale
 
 logger = logging.getLogger(__name__)
@@ -293,7 +293,7 @@ async def desktop_stream_ws(
             )
             await websocket.close(code=4001, reason=f"auth failed: {exc}")
             return
-        if not user_has_permission(user, "desktop"):
+        if not allows_super_surface(user, "desktop"):
             await websocket.close(code=4003, reason="permission required")
             return
 

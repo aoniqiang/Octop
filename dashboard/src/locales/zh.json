@@ -2,6 +2,14 @@
   "app": {
     "pageTitle": "League"
   },
+  "rolePreview": {
+    "forbidden": "当前视角无权访问该页面，已返回对话",
+    "superAdmin": "超级管理员",
+    "admin": "管理员",
+    "member": "普通员工",
+    "switch": "切换身份视角",
+    "secretHidden": "当前视角不能查看或修改密钥"
+  },
   "layout": {
     "collapsePanel": "收起面板",
     "expandPanel": "展开面板",
@@ -5162,6 +5170,9 @@
     "username": "用户名",
     "role": "角色",
     "roleAdmin": "管理员",
+    "roleSuperAdmin": "超级管理员",
+    "roleMember": "普通员工",
+    "roleCustom": "自定义角色",
     "roleUser": "普通用户",
     "avatar": "头像",
     "avatarHint": "选择一个默认图标，或上传自己的图片。",
@@ -7457,8 +7468,11 @@
     "formUserRoleStale": "当前记录的角色名称：{{name}}。该模板已删除或改名，现有权限保持不变，直到你改选其他角色。",
     "formRoleDiverged": "当前账号的权限或资源策略与该角色默认值不一致。改选角色会覆盖表单里的这些值。",
     "seedRoleAdmin": "管理员",
+    "seedRoleSuperAdmin": "超级管理员",
+    "seedRoleMember": "普通员工",
     "seedRoleUser": "用户",
     "seedRoleAdminDescription": "拥有完整权限且不受资源策略限制。",
+    "seedRoleMiddleAdminDescription": "可配置模型与管理日常用户，不能修改密钥或任命管理员。",
     "seedRoleUserDescription": "适用于普通用户，默认具备基础设置权限。",
     "roleNameChanged": "已改写",
     "roleNameMissing": "角色已失效",

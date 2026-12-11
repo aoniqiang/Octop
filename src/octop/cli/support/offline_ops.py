@@ -100,10 +100,13 @@ def create_user_offline(
             and svc.user_repo.get_by_email(normalized_email) is not None
         ):
             raise OctopError(ErrorCode.EMAIL_TAKEN, f"email {normalized_email!r} already exists")
+        from octop.infra.db.repos.user_roles import present_stored_role
+
         permissions = None
         role_name = None
         policies: list[tuple[str, str]] = []
-        if role == "user":
+        role = present_stored_role(svc.db, role)
+        if role == "member":
             from octop.infra.db.repos.user_roles import seeded_user_role_assignment
 
             assignment = seeded_user_role_assignment(svc.db)

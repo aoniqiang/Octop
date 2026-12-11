@@ -22,6 +22,8 @@ import {
 
 import { Download, Key, Loader2, Trash2, X, Zap } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useViewUser } from "../../../../../context/RoleContext";
+import { canWriteTierSecret } from "../../../../../utils/permissions";
 import { request } from "../../../../../api/request";
 import { ApiResponseError } from "../../../../../api/responseError";
 import type { ProviderRow, ProviderModel } from "../../useProviders";
@@ -101,6 +103,8 @@ export function ProviderConfigModal({
   apiPrefix = "/providers",
 }: ProviderConfigModalProps) {
   const { t } = useTranslation();
+  const viewUser = useViewUser();
+  const canWriteSecrets = canWriteTierSecret(viewUser, "providers");
   const { modal, message } = App.useApp();
   const [saving, setSaving] = useState(false);
   const [formDirty, setFormDirty] = useState(false);
@@ -1123,7 +1127,7 @@ export function ProviderConfigModal({
       footer={
         <div className={styles.modalFooter}>
           <div className={styles.modalFooterLeft}>
-            {hasApiKey && !isOnnx && (
+            {canWriteSecrets && hasApiKey && !isOnnx && (
               <Button danger size="small" onClick={handleRevoke}>
                 {t("models.revokeAuthorization")}
               </Button>
@@ -1172,12 +1176,14 @@ export function ProviderConfigModal({
               <Input placeholder="https://api.openai.com/v1" />
             </Form.Item>
 
-            <Form.Item name="api_key" label="API Key" extra={apiKeyExtra}>
-              <Input.Password
-                placeholder={apiKeyPlaceholder}
-                visibilityToggle
-              />
-            </Form.Item>
+            {canWriteSecrets ? (
+              <Form.Item name="api_key" label="API Key" extra={apiKeyExtra}>
+                <Input.Password
+                  placeholder={apiKeyPlaceholder}
+                  visibilityToggle
+                />
+              </Form.Item>
+            ) : null}
           </>
         )}
 

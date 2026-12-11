@@ -16,9 +16,15 @@ from octop.infra.db.pool import DatabasePool
 from octop.infra.db.repos._base import DbRow, insert_returning_id, map_rows, now_ts
 from octop.infra.utils.ulid import new_ulid
 
+SUPER_ADMIN_USER_ROLE_ID = "super_admin"
 ADMIN_USER_ROLE_ID = "admin"
-SEEDED_USER_ROLE_ID = "user"
-BUILTIN_USER_ROLE_IDS = frozenset({ADMIN_USER_ROLE_ID, SEEDED_USER_ROLE_ID})
+MEMBER_USER_ROLE_ID = "member"
+# Preset ordinary-user template. ``user`` is the pre-tier spelling of ``member``.
+SEEDED_USER_ROLE_ID = MEMBER_USER_ROLE_ID
+LEGACY_USER_ROLE_ID = "user"
+BUILTIN_USER_ROLE_IDS = frozenset(
+    {SUPER_ADMIN_USER_ROLE_ID, ADMIN_USER_ROLE_ID, MEMBER_USER_ROLE_ID}
+)
 
 
 def parse_string_list(raw: object) -> builtins.list[str]:
@@ -113,7 +119,8 @@ class UserRoleRow:
 
     @property
     def is_admin(self) -> bool:
-        return self.user_role_id == ADMIN_USER_ROLE_ID
+        """Full bypass. Only the super-admin template; middle ``admin`` is not."""
+        return self.user_role_id == SUPER_ADMIN_USER_ROLE_ID
 
     def policy_value(self, name: str) -> str | None:
         for key, value in self.policies:
@@ -130,7 +137,9 @@ class UserRoleRepo:
         with self._db.connect() as conn:
             rows = conn.execute(
                 "SELECT * FROM user_role ORDER BY "
-                "CASE user_role_id WHEN 'admin' THEN 0 WHEN 'user' THEN 1 ELSE 2 END, "
+                "CASE user_role_id "
+                "WHEN 'super_admin' THEN 0 WHEN 'admin' THEN 1 "
+                "WHEN 'member' THEN 2 WHEN 'user' THEN 3 ELSE 4 END, "
                 "user_role_name, id"
             ).fetchall()
         return map_rows(rows, UserRoleRow)
@@ -264,6 +273,35 @@ def role_assignment_for(
         return None
     permissions = [key for key in role.permissions if key in PERMISSIONS]
     return role.user_role_id, role.user_role_name, permissions, list(role.policies)
+
+
+def legacy_admin_is_super(db: DatabasePool) -> bool:
+    """True while stored ``admin`` is still the pre-tier full administrator.
+
+    That is the window before ``super_admin`` exists and the old ``admin``
+    template is still present. After migration the middle tier keeps the
+    ``admin`` id and this returns false. A missing table is not legacy.
+    """
+    try:
+        with db.connect() as conn:
+            super_row = conn.execute(
+                "SELECT 1 FROM user_role WHERE user_role_id = ?",
+                (SUPER_ADMIN_USER_ROLE_ID,),
+            ).fetchone()
+            admin_row = conn.execute(
+                "SELECT 1 FROM user_role WHERE user_role_id = ?",
+                (ADMIN_USER_ROLE_ID,),
+            ).fetchone()
+    except Exception:
+        return False
+    return admin_row is not None and super_row is None
+
+
+def present_stored_role(db: DatabasePool, role: str) -> str:
+    """Normalize a stored role id for auth. Custom ULID ids are unchanged."""
+    from octop.infra.users.identity import effective_role
+
+    return effective_role(str(role), legacy_admin_is_super=legacy_admin_is_super(db))
 
 
 def seeded_user_role_assignment(

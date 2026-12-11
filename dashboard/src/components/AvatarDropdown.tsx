@@ -43,7 +43,7 @@ import { isDesktopShell } from "../utils/desktopBridge";
 import { applyGuestLocale, applyUserLocale } from "../utils/locale";
 import { apiErrorMessage } from "../utils/apiError";
 import { isSsoPopupMessage, openSsoPopup } from "../utils/ssoPopup";
-import { useUserRole } from "../hooks/useUserRole";
+import { useViewUser } from "../context/RoleContext";
 import { useIsMobile } from "../hooks/useIsMobile";
 import AppVersionBadge from "./AppVersionBadge";
 import ThemeSwitcher from "./ThemeSwitcher";
@@ -109,7 +109,8 @@ export default function AvatarDropdown({
 }: AvatarDropdownProps) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-  const role = useUserRole();
+  const role = user?.role ?? null;
+  const viewUser = useViewUser();
   const isMobile = useIsMobile();
   const { layoutMode, setLayoutMode } = useLayoutMode();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -229,7 +230,13 @@ export default function AvatarDropdown({
 
   const currentLang = i18n.language?.startsWith("zh") ? "zh" : "en";
   const roleLabel =
-    role === "admin" ? t("account.roleAdmin") : t("account.roleUser");
+    role === "super_admin"
+      ? t("account.roleSuperAdmin")
+      : role === "admin"
+        ? t("account.roleAdmin")
+        : role === "member" || role === "user"
+          ? t("account.roleMember")
+          : t("account.roleCustom");
 
   const displayName = user?.display_name || user?.username || "—";
 
@@ -320,7 +327,7 @@ export default function AvatarDropdown({
         <div className={styles.menuHeaderTop}>
           <span className={styles.menuDisplayName}>{displayName}</span>
           <Tag
-            color={role === "admin" ? "blue" : "default"}
+            color={role === "super_admin" || role === "admin" ? "blue" : "default"}
             className={styles.roleTag}
           >
             {roleLabel}
@@ -399,7 +406,7 @@ export default function AvatarDropdown({
         <span>{t("account.security")}</span>
       </button>
 
-      {userCan(user, "update") && (
+      {userCan(viewUser, "update") && (
         <button
           type="button"
           className={styles.menuItem}
@@ -476,7 +483,7 @@ export default function AvatarDropdown({
           </span>
         ) : null}
         <Tag
-          color={role === "admin" ? "blue" : "default"}
+          color={role === "super_admin" || role === "admin" ? "blue" : "default"}
           className={styles.roleTag}
         >
           {roleLabel}

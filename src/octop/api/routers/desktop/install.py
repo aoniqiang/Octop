@@ -7,7 +7,7 @@ from collections.abc import AsyncGenerator
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import StreamingResponse
 
-from octop.api.deps import require_permission
+from octop.api.deps import require_permission, require_super_admin
 from octop.infra.control.desktop.setup import install_desktop_stream
 from octop.infra.users.identity import User
 from octop.infra.utils.locale import resolve_request_locale
@@ -19,6 +19,7 @@ router = APIRouter()
 async def install_desktop(
     request: Request,
     _user: User = Depends(require_permission("desktop")),
+    _tier: User = Depends(require_super_admin("desktop")),
 ) -> StreamingResponse:
     """Stream virtual desktop installation progress as SSE (admin only).
 

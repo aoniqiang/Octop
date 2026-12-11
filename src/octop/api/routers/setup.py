@@ -463,17 +463,17 @@ async def initial_admin(
     locale = normalize_locale(body.locale or resolve_request_locale(request))
     assert server.user_manager is not None
     assert server.services is not None
-    from octop.infra.db.repos.user_roles import ADMIN_USER_ROLE_ID, UserRoleRepo
+    from octop.infra.db.repos.user_roles import SUPER_ADMIN_USER_ROLE_ID, UserRoleRepo
 
-    admin_role = UserRoleRepo(server.services.db).get(ADMIN_USER_ROLE_ID)
+    admin_role = UserRoleRepo(server.services.db).get(SUPER_ADMIN_USER_ROLE_ID)
     user = await server.user_manager.create(
         username=body.username,
         password=_resolve_admin_password(server, body.password),
-        role=Role.ADMIN,
+        role=Role.SUPER_ADMIN,
         display_name=body.display_name,
         email=body.email,
         locale=locale,
-        role_name=admin_role.user_role_name if admin_role is not None else "管理员",
+        role_name=admin_role.user_role_name if admin_role is not None else "超级管理员",
     )
     server.services.user_repo.touch_last_login(user.id)
     from octop.infra.auth.tokens import PURPOSE_ACCESS

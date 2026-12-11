@@ -14,7 +14,7 @@ from fastapi import APIRouter, Body, Depends, Request
 from pydantic import BaseModel, Field
 
 from octop.api.common.agent import assert_agent_owner as _assert_agent_owner
-from octop.api.deps import current_user, get_server, require_admin
+from octop.api.deps import current_user, get_server, require_super_admin
 from octop.infra.agents.settings.acp_host import acp_host_ask, acp_host_status
 from octop.infra.errors import ErrorCode, OctopError
 from octop.infra.utils.locale import resolve_request_locale
@@ -165,7 +165,7 @@ def _agent_row(server: Any, agent_id: str, user: Any) -> Any:
 
 @router.get("/acp", summary="Get global ACP runners")
 async def get_global_acp_runners(
-    user: Any = Depends(require_admin()),
+    user: Any = Depends(require_super_admin()),
     server: Any = Depends(get_server),
 ) -> dict[str, Any]:
     """Return ACP runner definitions shared by all agents for the current user."""
@@ -192,7 +192,7 @@ async def acp_session_modes(
 @router.put("/acp", summary="Update global ACP runners")
 async def put_global_acp_runners(
     body: ACPRunnersBody,
-    user: Any = Depends(require_admin()),
+    user: Any = Depends(require_super_admin()),
     server: Any = Depends(get_server),
 ) -> dict[str, Any]:
     """Replace the current user's global ACP runner configuration."""
@@ -207,7 +207,7 @@ async def put_global_acp_runners(
 async def probe_acp_runner(
     body: ACPHostBody,
     request: Request,
-    _: Any = Depends(require_admin()),
+    _: Any = Depends(require_super_admin()),
 ) -> dict[str, Any]:
     """Check that the runner command exists and answers ACP initialize.
 
@@ -227,7 +227,7 @@ async def probe_acp_runner(
 @router.post("/acp/ask", summary="Send a probe prompt to an ACP runner")
 async def ask_acp_runner(
     body: ACPHostBody,
-    _: Any = Depends(require_admin()),
+    _: Any = Depends(require_super_admin()),
 ) -> dict[str, Any]:
     """Start the runner, send ``who are you?``, and return the reply text.
 
@@ -246,7 +246,7 @@ async def ask_acp_runner(
 async def install_acp_runner(
     body: ACPHostBody,
     request: Request,
-    _: Any = Depends(require_admin()),
+    _: Any = Depends(require_super_admin()),
 ) -> dict[str, Any]:
     """Install a built-in runner when this host can do it without a password.
 
@@ -266,7 +266,7 @@ async def install_acp_runner(
 @router.get("/acp/{runner_name}", summary="Get global ACP runner")
 async def get_global_acp_runner(
     runner_name: str,
-    user: Any = Depends(require_admin()),
+    user: Any = Depends(require_super_admin()),
     server: Any = Depends(get_server),
 ) -> dict[str, Any]:
     registry = _registry(server)
@@ -280,7 +280,7 @@ async def get_global_acp_runner(
 async def put_global_acp_runner(
     runner_name: str,
     body: ACPRunnerBody = Body(...),
-    user: Any = Depends(require_admin()),
+    user: Any = Depends(require_super_admin()),
     server: Any = Depends(get_server),
 ) -> dict[str, Any]:
     key = runner_name.strip()
@@ -298,7 +298,7 @@ async def put_global_acp_runner(
 @router.delete("/acp/{runner_name}", status_code=204, summary="Delete global ACP runner")
 async def delete_global_acp_runner(
     runner_name: str,
-    user: Any = Depends(require_admin()),
+    user: Any = Depends(require_super_admin()),
     server: Any = Depends(get_server),
 ) -> None:
     if runner_name in _BUILTIN_RUNNERS:

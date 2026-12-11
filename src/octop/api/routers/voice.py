@@ -24,9 +24,12 @@ from pydantic import BaseModel, Field
 from starlette.websockets import WebSocketState
 
 from octop.api.deps import (
+    assert_secret_writer,
     current_user,
     get_server,
+    require_admin,
     require_permission,
+    require_super_admin,
     resolve_user_from_token,
 )
 from octop.i18n.domains.voice import realtime_error_message
@@ -38,7 +41,7 @@ from octop.infra.voice.manager import VoiceManager
 from octop.infra.voice.presets import load_voice_presets
 
 router = APIRouter()
-admin_router = APIRouter()
+admin_router = APIRouter(dependencies=[Depends(require_admin("voice"))])
 
 
 def _voice_manager(server: Any) -> VoiceManager:
@@ -158,6 +161,7 @@ async def get_active_voice(
 async def set_active_voice(
     body: ActiveVoiceBody,
     _: Any = Depends(require_permission("voice")),
+    __: Any = Depends(require_admin("voice")),
     server: Any = Depends(get_server),
 ) -> dict[str, Any]:
     mgr = _voice_manager(server)
@@ -364,9 +368,11 @@ async def admin_list_voice_providers(
 @admin_router.post("", status_code=201)
 async def admin_create_voice_provider(
     body: VoiceProviderCreateBody,
-    _: Any = Depends(require_permission("voice")),
+    user: Any = Depends(require_permission("voice")),
     server: Any = Depends(get_server),
 ) -> dict[str, Any]:
+    if "api_key" in body.model_fields_set and (body.api_key or "").strip():
+        assert_secret_writer(user, "voice")
     repo = server.services.voice_provider_repo
     if repo.get_by_name(body.name):
         raise OctopError(
@@ -390,9 +396,11 @@ async def admin_create_voice_provider(
 async def admin_patch_voice_provider(
     provider_id: int,
     body: VoiceProviderPatchBody,
-    _: Any = Depends(require_permission("voice")),
+    user: Any = Depends(require_permission("voice")),
     server: Any = Depends(get_server),
 ) -> dict[str, Any]:
+    if "api_key" in body.model_fields_set:
+        assert_secret_writer(user, "voice")
     repo = server.services.voice_provider_repo
     row = repo.get(provider_id)
     if row is None:
@@ -449,6 +457,7 @@ async def admin_test_voice_configuration(
     body: VoiceConfigurationTestBody,
     request: Request,
     _: Any = Depends(require_permission("voice")),
+    __: Any = Depends(require_super_admin("voice")),
     server: Any = Depends(get_server),
 ) -> dict[str, Any]:
     return await _voice_manager(server).test_configuration(

@@ -20,6 +20,7 @@ import { showConfirmModal } from "../../utils/confirmModal";
 import PlanReadyCard from "./components/PlanReadyCard";
 import { useIsMobile } from "../../hooks/useIsMobile";
 import { useHitlEnabled } from "../../hooks/useHitlEnabled";
+import { useViewUser } from "../../context/RoleContext";
 import { useCurrentUser } from "../../hooks/useCurrentUser";
 import { navAllowed, userCan } from "../../utils/permissions";
 import { useChat } from "./hooks/useChat";
@@ -143,10 +144,11 @@ function ChatPageInner() {
   });
   const isMobile = useIsMobile();
   const user = useCurrentUser();
+  const viewUser = useViewUser();
   const { layoutMode } = useLayoutMode();
   const isMinimalLayout = layoutMode === "minimal";
-  const canTerminal = userCan(user, "terminal");
-  const canConfigureModels = navAllowed(user, "models");
+  const canTerminal = userCan(viewUser, "terminal");
+  const canConfigureModels = navAllowed(viewUser, "models");
   const chatHistoryRail = useChatHistoryRail();
   const [shareTarget, setShareTarget] = useState<{
     agentId: string;

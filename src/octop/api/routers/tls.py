@@ -7,14 +7,14 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from octop.api.deps import get_server, require_permission
+from octop.api.deps import get_server, require_permission, require_super_admin
 from octop.infra.errors import ErrorCode, OctopError
 from octop.infra.setup.tls.manager import get_tls_manager
 from octop.infra.setup.tls.modes import is_issue_eligible, validate_issue_domain
 from octop.infra.setup.tls.preflight import PreflightResult
 from octop.infra.utils.locale import resolve_request_locale
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(require_super_admin("tls"))])
 
 
 class PreflightBody(BaseModel):

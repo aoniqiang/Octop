@@ -11,7 +11,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from octop.api.deps import get_server, require_permission
+from octop.api.deps import get_server, require_admin, require_permission
 from octop.infra.agents.providers.onnx_catalog import list_onnx_catalog_models
 from octop.infra.agents.providers.onnx_service import (
     DOWNLOAD_MANAGER,
@@ -25,7 +25,11 @@ from octop.infra.agents.providers.onnx_service import (
     status_payload,
 )
 
-router = APIRouter(prefix="/onnx-models", tags=["onnx"])
+router = APIRouter(
+    prefix="/onnx-models",
+    tags=["onnx"],
+    dependencies=[Depends(require_admin("onnx_models"))],
+)
 
 
 class OnnxCatalogItem(BaseModel):

@@ -127,7 +127,7 @@ class InviteService:
             if invite is None:
                 raise OctopError(ErrorCode.NOT_FOUND, "invite not found")
             role_id, permissions, _, _ = _role_defaults_for_invite(self._services.db, invite)
-            if role_id == Role.ADMIN:
+            if role_id in {Role.ADMIN, Role.SUPER_ADMIN}:
                 raise OctopError(
                     ErrorCode.FORBIDDEN,
                     "only an administrator can invite the administrator role",
@@ -245,10 +245,12 @@ class InviteService:
                 raise OctopError(ErrorCode.INVITE_DISABLED, "invite disabled") from exc
             raise OctopError(ErrorCode.INVITE_INVALID, "invite not usable") from exc
 
+        from octop.infra.db.repos.user_roles import present_stored_role
+
         user = User(
             id=user_id,
             username=cleaned_username,
-            role=account_role,
+            role=present_stored_role(self._services.db, account_role),
             display_name=name,
             locale=loc,
             permissions=perm_list,
@@ -268,14 +270,16 @@ def _role_defaults_for_invite(
     """Resolve the role template named on the invite into users.role defaults.
 
     ``users.role`` stores the template public id. Legacy invites with no role
-    id/name create a plain ``user``. A stored id/name that no longer matches a
-    template fails redeem.
+    id/name create a plain ``member``. A stored id/name that no longer matches a
+    template fails redeem. The pre-tier id ``user`` resolves to ``member``.
     """
     if invite is None:
-        return Role.USER, [], [], None
+        return Role.MEMBER, [], [], None
     role_id = getattr(invite, "role", None)
     if not isinstance(role_id, str) or not role_id:
         role_id = None
+    elif role_id == Role.USER:
+        role_id = Role.MEMBER
     role_name = getattr(invite, "role_name", None)
     from octop.infra.db.repos.user_roles import UserRoleRepo
     from octop.infra.users.permissions import PERMISSIONS
@@ -286,7 +290,7 @@ def _role_defaults_for_invite(
     elif isinstance(role_name, str) and role_name:
         role = repo.get_by_name(role_name)
     else:
-        return Role.USER, [], [], None
+        return Role.MEMBER, [], [], None
     if role is None:
         raise OctopError(
             ErrorCode.INVITE_ROLE_MISSING,
