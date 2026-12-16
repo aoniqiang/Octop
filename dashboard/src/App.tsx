@@ -1,10 +1,11 @@
 import { createGlobalStyle } from "antd-style";
-import { ConfigProvider, theme as antdTheme } from "antd";
-import zhCN from "antd/locale/zh_CN";
-import enUS from "antd/locale/en_US";
-import dayjs from "dayjs";
-import "dayjs/locale/zh-cn";
-import { useEffect } from "react";
+import { ConfigProvider, Empty, theme as antdTheme } from "antd";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import {
+  applyDayjsLocale,
+  cachedAntdLocale,
+  loadAntdLocale,
+} from "./antdLocale";
 import {
   DesktopChromeProvider,
   useDesktopChrome,
@@ -13,13 +14,8 @@ import { useNativeWindowChrome } from "./hooks/useNativeWindowChrome";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { routerBasename } from "./utils/publicUrl";
 import { useTranslation } from "react-i18next";
-import MainLayout from "./layouts/MainLayout";
-import LoginPage from "./pages/Login";
-import OidcComplete from "./pages/Login/OidcComplete";
-import SetupPage from "./pages/Setup";
-import InvitePage from "./pages/Invite";
-import SharePage from "./pages/Share";
 import AuthGuard from "./components/AuthGuard";
+import BrandLoading from "./components/BrandLoading";
 import PwaUpdatePrompt from "./components/PwaUpdatePrompt";
 import DesktopWindowDragBand from "./components/DesktopWindowDragBand";
 import WindowsAppMenu from "./components/WindowsAppMenu";
@@ -50,6 +46,15 @@ import "./styles/layout.css";
 import "./styles/form-override.css";
 import "./styles/spin-override.css";
 
+const MainLayout = lazy(() => import("./layouts/MainLayout"));
+const LoginPage = lazy(() => import("./pages/Login"));
+const OidcComplete = lazy(() => import("./pages/Login/OidcComplete"));
+const SetupPage = lazy(() => import("./pages/Setup"));
+const InvitePage = lazy(() => import("./pages/Invite"));
+const SharePage = lazy(() => import("./pages/Share"));
+
+const EMPTY_CONFIG = { image: Empty.PRESENTED_IMAGE_SIMPLE };
+
 const GlobalStyle = createGlobalStyle`
 * {
   margin: 0;
@@ -70,15 +75,29 @@ function ThemedApp() {
   const desktopChrome = useDesktopChrome();
   // Native window buttons follow the app theme. Linux draws square ones.
   useNativeWindowChrome();
-  const brandTokens = brandTokensFor(palette, isDark, customColor);
+  const brandTokens = useMemo(
+    () => brandTokensFor(palette, isDark, customColor),
+    [palette, isDark, customColor],
+  );
   // Make antd built-ins (Popconfirm OK/Cancel, Modal default footer, Empty,
   // Pagination, DatePicker, Table… ) follow the current UI language.
   // DatePicker month/weekday labels come from dayjs — keep it in sync too.
   const isZh = i18n.language?.toLowerCase().startsWith("zh") ?? false;
-  const antdLocale = isZh ? zhCN : enUS;
-  dayjs.locale(isZh ? "zh-cn" : "en");
+  const [antdLocale, setAntdLocale] = useState(() => cachedAntdLocale(isZh));
 
   useUnauthorizedRedirect();
+
+  useEffect(() => {
+    let cancelled = false;
+    void loadAntdLocale(isZh).then((locale) => {
+      if (cancelled) return;
+      applyDayjsLocale(isZh);
+      setAntdLocale(locale);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isZh]);
 
   // Set document title based on current language
   useEffect(() => {
@@ -99,7 +118,7 @@ function ThemedApp() {
           primaryShadow: "none" as const,
         };
 
-  const themeConfig = {
+  const themeConfig = useMemo(() => ({
     algorithm: isDark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
     token: {
       ...antdSurfaceTokens(isDark),
@@ -164,13 +183,16 @@ function ThemedApp() {
             inkBarColor: surface.tabInk,
           },
         },
-  };
+  }), [brandTokens, isDark, isMobile, palette]);
 
   return (
-    <ConfigProvider
+    <>
+      <GlobalStyle />
+      <ConfigProvider
       theme={themeConfig}
       prefixCls="octop"
       locale={antdLocale}
+      empty={EMPTY_CONFIG}
       getPopupContainer={popupLayer}
       spin={{ indicator: <OctopSpinner /> }}
     >
@@ -181,30 +203,33 @@ function ThemedApp() {
               strip has to live above the router, not only inside the shell. */}
           <DesktopWindowDragBand />
           <WindowsAppMenu />
-          <Routes>
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/login/oidc/complete" element={<OidcComplete />} />
-            <Route path="/setup" element={<SetupPage />} />
-            <Route path="/invite" element={<InvitePage />} />
-            <Route path="/share/:shareId" element={<SharePage />} />
-            <Route
-              path="/*"
-              element={
-                <AuthGuard>
-                  <AgentProvider>
-                    <LayoutModeProvider>
-                      <VoiceOutputProvider>
-                        <MainLayout />
-                      </VoiceOutputProvider>
-                    </LayoutModeProvider>
-                  </AgentProvider>
-                </AuthGuard>
-              }
-            />
-          </Routes>
+          <Suspense fallback={<BrandLoading viewport />}>
+            <Routes>
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/login/oidc/complete" element={<OidcComplete />} />
+              <Route path="/setup" element={<SetupPage />} />
+              <Route path="/invite" element={<InvitePage />} />
+              <Route path="/share/:shareId" element={<SharePage />} />
+              <Route
+                path="/*"
+                element={
+                  <AuthGuard>
+                    <AgentProvider>
+                      <LayoutModeProvider>
+                        <VoiceOutputProvider>
+                          <MainLayout />
+                        </VoiceOutputProvider>
+                      </LayoutModeProvider>
+                    </AgentProvider>
+                  </AuthGuard>
+                }
+              />
+            </Routes>
+          </Suspense>
         </DesktopChromeProvider>
       </AntdAppProvider>
     </ConfigProvider>
+    </>
   );
 }
 
@@ -215,7 +240,6 @@ function App() {
     // Suspense fallback, so a nav click looks like it did nothing.
     <BrowserRouter basename={routerBasename()} useTransitions={false}>
       <GlobalErrorBoundary>
-        <GlobalStyle />
         <ThemeProvider>
           <ThemedApp />
         </ThemeProvider>

@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import cx from "classnames";
 import { message } from "@/utils/antdMessage";
 import { brand } from "../brand.config";
+import { showConfirmModal } from "@/utils/confirmModal";
 import {
   authApi,
   type MfaPasskeyInfo,
@@ -294,7 +295,7 @@ export default function AccountSecurityDrawer({
       requestReauth(action);
       return;
     }
-    Modal.confirm({
+    showConfirmModal({
       title: t("account.securityDisableMfaTitle"),
       content: t("account.securityDisableMfaHint"),
       okText: t("common.confirm"),

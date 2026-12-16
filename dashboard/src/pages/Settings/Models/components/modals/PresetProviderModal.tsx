@@ -43,6 +43,7 @@ interface PresetProviderModalProps {
 
 interface PresetForm {
   name: string;
+  display_name?: string;
   base_url: string;
   api_key?: string;
   kind: string;
@@ -101,7 +102,7 @@ export function PresetProviderModal({
   );
 
   useEffect(() => {
-    if (open) {
+    if (open && !isCodexOAuth) {
       const baseModels: ProviderModel[] = preset.models.map((m) => {
         const meta = enrichWizardModel(m, t);
         const ctx =
@@ -136,7 +137,7 @@ export function PresetProviderModal({
           : {}),
       });
     }
-  }, [open, preset, form, t, embeddingLane, isMagpie]);
+  }, [open, preset, form, t, embeddingLane, isMagpie, isCodexOAuth]);
 
   useEffect(() => {
     if (!open || !isMagpie) return;
@@ -275,7 +276,9 @@ export function PresetProviderModal({
         } else {
           message.success(
             t("models.testSuccess", {
-              name: values.name,
+              name:
+                (values.display_name as string | undefined)?.trim() ||
+                values.name,
               time: result.latency_ms ?? 0,
             }),
           );
@@ -311,6 +314,8 @@ export function PresetProviderModal({
         method: "POST",
         body: JSON.stringify({
           name: values.name.trim(),
+          display_name:
+            (values.display_name as string | undefined)?.trim() || null,
           kind: preset.protocol,
           base_url: values.base_url?.trim() || null,
           api_key: values.api_key?.trim() || null,
@@ -322,12 +327,15 @@ export function PresetProviderModal({
             : {}),
         }),
       });
+      const shownName =
+        (values.display_name as string | undefined)?.trim() ||
+        values.name.trim();
       message.success(
         embeddingLane
           ? t("models.embeddingProviderCreated", {
-              name: values.name.trim(),
+              name: shownName,
             })
-          : t("models.providerCreatedSimple", { name: values.name.trim() }),
+          : t("models.providerCreatedSimple", { name: shownName }),
       );
       await onSaved();
       onClose();
@@ -402,6 +410,14 @@ export function PresetProviderModal({
               rules={[{ required: true }]}
             >
               <Input placeholder={preset.name} />
+            </Form.Item>
+
+            <Form.Item
+              name="display_name"
+              label={t("models.displayNameLabel")}
+              extra={t("models.displayNameHint", { name: preset.name })}
+            >
+              <Input placeholder={preset.name} maxLength={100} allowClear />
             </Form.Item>
 
             <Form.Item name="kind" label={t("models.kindLabel")}>
