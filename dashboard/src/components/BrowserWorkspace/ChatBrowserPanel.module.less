@@ -3,9 +3,10 @@
   flex-direction: column;
   height: 100%;
   position: relative;
-  /* Same surface as docked right/bottom (BrowserWorkspace / chat shell). */
-  background: var(--fn-bg-primary);
+  /* Stitch right dock: #F8F9FB light / #141416 dark via --fn-dock-bg. */
+  background: var(--fn-dock-bg, var(--fn-bg-primary));
   color: var(--fn-text-primary);
+  border-left: 1px solid var(--fn-nav-border, var(--fn-border-secondary));
 
   &.bottom {
     width: 100%;
@@ -22,7 +23,6 @@
     flex-shrink: 1;
     min-width: 0;
     max-width: max(0px, calc(100% - var(--chat-main-min, 320px) - 6px));
-    border-left: none;
     overflow: hidden;
   }
 

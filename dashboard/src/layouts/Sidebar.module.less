@@ -63,7 +63,7 @@
   align-items: stretch;
   width: 100%;
   margin-bottom: 2px;
-  border-radius: var(--fn-radius-md);
+  border-radius: 8px;
   transition: background var(--fn-transition-fast);
 }
 
@@ -99,13 +99,21 @@
   flex: 1;
   min-width: 0;
   padding: 0 12px;
-  height: 40px;
+  height: 36px;
   border: none;
-  border-radius: var(--fn-radius-md);
+  border-radius: 8px;
   background: transparent;
+  color: var(--fn-sidebar-item-text);
   cursor: pointer;
   text-align: left;
-  transition: color var(--fn-transition-fast);
+  transition:
+    color var(--fn-transition-fast),
+    background var(--fn-transition-fast);
+
+  &:hover {
+    background: var(--fn-sidebar-item-hover);
+    color: var(--fn-text-primary);
+  }
 }
 
 .navUpdateBadge {
@@ -264,17 +272,9 @@
 /* Width is set inline (it animates), so the reduced-motion opt-out has to
    outrank inline styles — hence `!important` inside the media query. */
 .navRail {
-  color: rgba(248, 250, 252, 0.88);
-  --fn-text-primary: #f8fafc;
-  --fn-text-secondary: rgba(226, 232, 240, 0.72);
-  --fn-text-tertiary: rgba(226, 232, 240, 0.55);
-  --fn-sidebar-group-text: rgba(226, 232, 240, 0.55);
-  --fn-sidebar-item-text: rgba(226, 232, 240, 0.82);
-  --fn-sidebar-item-hover: rgba(255, 255, 255, 0.08);
-  --fn-sidebar-item-active-bg: rgba(46, 155, 255, 0.22);
-  --fn-sidebar-item-active-text: #f8fafc;
-  --fn-sidebar-border: rgba(255, 255, 255, 0.14);
-  --fn-border-primary: rgba(255, 255, 255, 0.14);
+  color: var(--fn-text-primary);
+  border-right: 1px solid var(--fn-nav-border, var(--fn-sidebar-border));
+  box-sizing: border-box;
 
   @media (prefers-reduced-motion: reduce) {
     transition: none !important;
@@ -282,7 +282,12 @@
 }
 
 .navItemRowActive {
-  box-shadow: inset 2px 0 0 #2e9bff;
+  background: var(--fn-sidebar-item-active-bg);
+  box-shadow: inset 3px 0 0 var(--fn-color-brand);
+
+  .navItemMain {
+    color: var(--fn-sidebar-item-active-text);
+  }
 }
 
 /* Collapsed icons sit on the traffic-light center line. A fixed tile, not a
@@ -323,7 +328,7 @@
 .collapsedNavBtnActive:hover {
   background: var(--fn-sidebar-item-active-bg);
   color: var(--fn-sidebar-item-active-text);
-  box-shadow: inset 2px 0 0 #2e9bff;
+  box-shadow: inset 3px 0 0 var(--fn-color-brand);
 }
 
 .collapsedNavBadge {
@@ -364,10 +369,13 @@
   box-sizing: border-box;
 }
 
-/* logo_mark.svg's circle sits left of the view box. Nudge it onto the
-   traffic-light center line; the expanded wordmark stays put. */
+/* logo_mark: nudge onto traffic-light center; brand-tint tile behind mark. */
 .brandMarkCollapsed {
   transform: translateX(2px);
+  border-radius: 8px;
+  background: var(--fn-color-brand);
+  padding: 4px;
+  box-sizing: content-box;
 }
 
 /* Version badges shrink before the wordmark does. */
@@ -424,17 +432,7 @@
 
 /* Mobile drawer slides in from the left; same opt-out as the rail. */
 .mobileDrawer {
-  color: rgba(248, 250, 252, 0.88);
-  --fn-text-primary: #f8fafc;
-  --fn-text-secondary: rgba(226, 232, 240, 0.72);
-  --fn-text-tertiary: rgba(226, 232, 240, 0.55);
-  --fn-sidebar-group-text: rgba(226, 232, 240, 0.55);
-  --fn-sidebar-item-text: rgba(226, 232, 240, 0.82);
-  --fn-sidebar-item-hover: rgba(255, 255, 255, 0.08);
-  --fn-sidebar-item-active-bg: rgba(46, 155, 255, 0.22);
-  --fn-sidebar-item-active-text: #f8fafc;
-  --fn-sidebar-border: rgba(255, 255, 255, 0.14);
-  --fn-border-primary: rgba(255, 255, 255, 0.14);
+  color: var(--fn-text-primary);
 
   @media (prefers-reduced-motion: reduce) {
     transition: none !important;
@@ -442,6 +440,7 @@
 }
 
 .sidebarUser {
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
-  color: #f8fafc;
+  border-top: 1px solid var(--fn-nav-border, var(--fn-sidebar-border));
+  color: var(--fn-text-primary);
+  background: transparent;
 }

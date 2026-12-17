@@ -118,12 +118,16 @@
 .accountAvatar {
   width: 32px;
   height: 32px;
-  border-radius: 10px;
+  border-radius: 50%;
   overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  background: var(--fn-bg-secondary, #f2f4f7);
+  color: var(--fn-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
 
   img,
   svg {
@@ -179,11 +183,15 @@
   border: none;
   background: transparent;
   padding: 8px 10px;
-  border-radius: var(--fn-radius-md);
+  border-radius: 8px;
   cursor: pointer;
   text-align: left;
   color: var(--fn-text-primary);
   transition: background var(--fn-transition-fast);
+
+  &:hover {
+    background: var(--fn-sidebar-item-hover);
+  }
 }
 
 .triggerName {

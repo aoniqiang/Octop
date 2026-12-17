@@ -30,26 +30,39 @@
   align-items: center;
   gap: 8px;
   height: 32px;
-  padding: 0 12px 0 10px;
-  border: none;
+  padding: 0 28px 0 10px;
+  border: 1px solid #eaecf0;
   border-radius: 999px;
-  background: var(--fn-btn-solid-bg, #1a78d4);
-  color: var(--fn-btn-solid-text, #fff);
+  background: #ffffff;
+  color: #111827;
   font-size: 12px;
   line-height: 1;
   cursor: pointer;
-  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18);
+  position: relative;
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.12);
+}
+
+.capsule::after {
+  content: "⇅";
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 11px;
+  line-height: 1;
+  opacity: 0.55;
+  pointer-events: none;
 }
 
 .capsule:hover {
-  background: var(--fn-btn-solid-bg-hover, #0e5c9e);
+  border-color: color-mix(in srgb, var(--fn-color-brand) 28%, #eaecf0);
 }
 
 .dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: currentColor;
+  background: #4f46e5;
   flex: none;
 }
 
@@ -59,7 +72,7 @@
   border-radius: 12px;
   background: var(--fn-bg-elevated, #fff);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-  border: 1px solid var(--fn-border, rgba(15, 76, 129, 0.16));
+  border: 1px solid #eaecf0;
 }
 
 .option {
@@ -68,7 +81,7 @@
   text-align: left;
   border: none;
   background: transparent;
-  color: var(--fn-text-primary, #0f172a);
+  color: var(--fn-text-primary, #111827);
   border-radius: 8px;
   padding: 8px 10px;
   font-size: 13px;
@@ -76,11 +89,40 @@
 }
 
 .option:hover {
-  background: var(--fn-bg-hover, rgba(15, 23, 42, 0.04));
+  background: #eef2ff;
+  color: #4338ca;
 }
 
 .optionActive {
-  color: var(--fn-color-brand, #1a78d4);
-  background: var(--fn-color-brand-bg, rgba(26, 120, 212, 0.08));
+  color: #4338ca;
+  background: #eef2ff;
   font-weight: 600;
+}
+
+:global(html[data-theme="dark"]) {
+  .capsule {
+    background: #202023;
+    border-color: rgba(255, 255, 255, 0.08);
+    color: #f4f4f5;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+  }
+
+  .capsule:hover {
+    border-color: rgba(249, 115, 22, 0.35);
+  }
+
+  .dot {
+    background: #f97316;
+  }
+
+  .menu {
+    background: #202023;
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+
+  .option:hover,
+  .optionActive {
+    background: rgba(249, 115, 22, 0.14);
+    color: #f97316;
+  }
 }

@@ -44,7 +44,7 @@ export const PALETTE_STORAGE_KEY = LEGACY_PALETTE_STORAGE_KEY;
 
 /** Swatch color shown in the palette picker (light brand). */
 export const PALETTE_SWATCH: Record<ThemePalette, string> = {
-  rose: "#1A78D4",
+  rose: "#4F46E5",
   crimson: "#E85D75",
   tech: "#4B74FA",
   // Taste: no violet/lavender — indigo/violet keys kept for storage, hues remapped to blue.
@@ -89,27 +89,27 @@ export const ANTD_BRAND_TOKENS: Record<
 > = {
   rose: {
     light: {
-      colorPrimary: "#1A78D4",
-      colorPrimaryHover: "#0E5C9E",
-      colorPrimaryActive: "#0E5C9E",
-      colorLink: "#1A78D4",
-      colorPrimaryBg: "rgba(26, 120, 212, 0.08)",
-      colorPrimaryBgHover: "rgba(26, 120, 212, 0.12)",
-      colorPrimaryBorder: "rgba(26, 120, 212, 0.22)",
-      colorPrimaryBorderHover: "rgba(26, 120, 212, 0.36)",
+      colorPrimary: "#4F46E5",
+      colorPrimaryHover: "#4338CA",
+      colorPrimaryActive: "#4338CA",
+      colorLink: "#4F46E5",
+      colorPrimaryBg: "rgba(79, 70, 229, 0.08)",
+      colorPrimaryBgHover: "rgba(79, 70, 229, 0.12)",
+      colorPrimaryBorder: "rgba(79, 70, 229, 0.22)",
+      colorPrimaryBorderHover: "rgba(79, 70, 229, 0.36)",
     },
     dark: {
-      colorPrimary: "#5BB6FF",
-      colorPrimaryBg: "rgba(91, 182, 255, 0.14)",
-      colorPrimaryBgHover: "rgba(91, 182, 255, 0.2)",
-      colorPrimaryBorder: "rgba(91, 182, 255, 0.32)",
-      colorPrimaryBorderHover: "rgba(91, 182, 255, 0.46)",
-      colorPrimaryHover: "#8ECAFF",
-      colorPrimaryActive: "#3A9FE8",
-      colorPrimaryText: "#5BB6FF",
-      colorPrimaryTextHover: "#8ECAFF",
-      colorPrimaryTextActive: "#3A9FE8",
-      colorLink: "#5BB6FF",
+      colorPrimary: "#F97316",
+      colorPrimaryBg: "rgba(249, 115, 22, 0.14)",
+      colorPrimaryBgHover: "rgba(249, 115, 22, 0.2)",
+      colorPrimaryBorder: "rgba(249, 115, 22, 0.32)",
+      colorPrimaryBorderHover: "rgba(249, 115, 22, 0.46)",
+      colorPrimaryHover: "#FF7700",
+      colorPrimaryActive: "#EA580C",
+      colorPrimaryText: "#F97316",
+      colorPrimaryTextHover: "#FF7700",
+      colorPrimaryTextActive: "#EA580C",
+      colorLink: "#F97316",
     },
   },
   crimson: {

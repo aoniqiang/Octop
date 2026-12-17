@@ -916,9 +916,15 @@
   box-sizing: border-box;
   border-radius: 16px;
   padding: 16px 20px;
-  background: var(--fn-bg-elevated);
-  border: 0.5px solid var(--fn-card-border-subtle);
-  box-shadow: var(--fn-shadow-sm);
+  background: #ffffff;
+  border: 1px solid #e4e7ec;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+
+  :global(html[data-theme="dark"]) & {
+    background: #1e1e21;
+    border-color: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  }
 
   @media (max-width: 767px) {
     min-height: 0;
@@ -928,11 +934,16 @@
 
 .inputWrapper:hover,
 .inputWrapper:focus-within {
-  /* Keep the idle shadow — bumping to md reads as a thick black rim in dark mode. */
-  border-color: var(--fn-border-input);
+  border-color: #e4e7ec;
   border-radius: 16px;
-  background: var(--fn-bg-elevated);
-  box-shadow: var(--fn-shadow-sm);
+  background: #ffffff;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+
+  :global(html[data-theme="dark"]) & {
+    background: #1e1e21;
+    border-color: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  }
 }
 
 .textarea {
@@ -946,6 +957,8 @@
 }
 
 .actionsRow {
+  display: flex;
+  align-items: center;
   margin-top: 8px;
   padding-top: 8px;
   /* Figma: no divider line above the action bar. */

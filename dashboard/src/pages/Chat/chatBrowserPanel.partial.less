@@ -151,14 +151,17 @@
 }
 
 .dockTabs {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   min-width: 0;
   flex: 1;
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: thin;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--fn-bg-secondary, rgba(0, 0, 0, 0.04));
 }
 
 .dockTab {
@@ -166,11 +169,14 @@
   align-items: center;
   gap: 2px;
   max-width: 180px;
-  height: 30px;
-  padding: 0 4px 0 8px;
-  border-radius: 6px;
+  height: 28px;
+  padding: 0 6px 0 10px;
+  border-radius: 8px;
   color: var(--fn-text-secondary);
   flex-shrink: 0;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
 
   :global(svg) {
     color: inherit;
@@ -180,9 +186,16 @@
 }
 
 .dockTabActive {
-  /* Same ink as chat title / dock toolbar title. */
-  color: var(--chat-title-color, var(--fn-text-primary));
-  background: var(--fn-bg-secondary, rgba(0, 0, 0, 0.04));
+  /* Segmented capsule: raised chip on the track. */
+  color: var(--fn-color-brand);
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.06);
+
+  :global(html[data-theme="dark"]) & {
+    color: #f4f4f5;
+    background: #27272a;
+    box-shadow: none;
+  }
 }
 
 .dockTabLabel {
@@ -314,7 +327,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--fn-bg-primary);
+  background: transparent;
   padding: 12px 20px 12px;
   box-sizing: border-box;
   gap: 10px;
@@ -364,25 +377,21 @@
   flex: 1;
   min-height: 0;
   overflow: auto;
-  border: 1px solid var(--fn-border-secondary, rgba(0, 0, 0, 0.08));
+  border: none;
   border-radius: 8px;
-  background: var(--fn-bg-elevated, var(--fn-bg-primary));
+  background: transparent;
 }
 
 .dockFileTreeSummary {
   position: sticky;
   top: 0;
   z-index: 1;
-  padding: 8px 12px;
-  font-size: 13px;
+  padding: 8px 10px;
+  font-size: 12px;
   font-weight: 600;
-  color: var(--fn-text-secondary);
-  background: color-mix(
-    in srgb,
-    var(--fn-bg-secondary, #f5f5f7) 92%,
-    transparent
-  );
-  border-bottom: 1px solid var(--fn-border-secondary, rgba(0, 0, 0, 0.08));
+  color: var(--fn-text-tertiary);
+  background: transparent;
+  border-bottom: none;
 }
 
 .dockFileTree {
@@ -393,10 +402,12 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  width: 100%;
-  min-height: 34px;
-  padding: 2px 12px 2px 10px;
+  width: calc(100% - 4px);
+  min-height: 40px;
+  margin: 0 2px;
+  padding: 4px 12px 4px 10px;
   border: none;
+  border-radius: 8px;
   background: transparent;
   color: var(--fn-text-secondary);
   cursor: pointer;
@@ -431,9 +442,11 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 36px;
-  padding: 2px 8px 2px 10px;
+  min-height: 40px;
+  padding: 4px 10px;
+  margin: 0 2px;
   box-sizing: border-box;
+  border-radius: 8px;
 
   &:hover,
   &:focus-within {

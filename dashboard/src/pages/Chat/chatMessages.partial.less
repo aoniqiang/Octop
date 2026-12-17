@@ -201,7 +201,7 @@
 
 .messageListInner {
   overflow-anchor: none;
-  --chat-column-max: 760px;
+  --chat-column-max: 820px;
   --chat-msg-avatar-slot: 48px;
   /* Full list width; each row centers a 960px text track + avatar gutters
      so history and live turns share the same column as the composer. */
@@ -492,11 +492,11 @@
 }
 
 .userText {
-  background: #eff6ff;
-  color: var(--fn-text-primary);
-  border: 1px solid #bfdbfe;
+  background: #f2f4f7;
+  color: #111827;
+  border: none;
   padding: 10px 14px;
-  border-radius: 16px 16px 6px 16px;
+  border-radius: 12px 12px 4px 12px;
   font-size: 14px;
   line-height: 1.55;
   white-space: pre-wrap;
@@ -507,8 +507,8 @@
   }
 
   :global(html[data-theme="dark"]) & {
-    background: rgba(46, 155, 255, 0.12);
-    border-color: rgba(46, 155, 255, 0.28);
+    background: #27272a;
+    color: #f4f4f5;
   }
 }
 
@@ -522,9 +522,9 @@
 }
 
 .assistantText {
-  background: rgba(15, 23, 42, 0.025);
-  padding: 10px 14px;
-  border-radius: 14px;
+  background: transparent;
+  padding: 4px 0;
+  border-radius: 0;
   border: none;
   font-size: 15px;
   line-height: 1.7;
@@ -754,15 +754,20 @@
   gap: 8px;
   width: 100%;
   padding: 6px 10px;
-  border: 1px solid var(--fn-border-secondary, rgba(0, 0, 0, 0.06));
-  border-radius: 10px;
-  background: var(--fn-bg-secondary, rgba(0, 0, 0, 0.02));
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: #f2f4f7;
   color: inherit;
   cursor: pointer;
   text-align: left;
   transition:
     background 0.15s ease,
     border-color 0.15s ease;
+
+  :global(html[data-theme="dark"]) & {
+    background: #202023;
+    border-color: rgba(255, 255, 255, 0.07);
+  }
 
   &:hover {
     background: var(--fn-bg-hover, rgba(0, 0, 0, 0.04));
@@ -832,7 +837,7 @@
 
 .inlineToolStatus {
   margin-left: auto;
-  color: var(--fn-text-tertiary);
+  color: var(--fn-text-secondary);
   font-size: 12px;
   flex-shrink: 0;
 }
@@ -1038,9 +1043,14 @@
   min-width: 0;
   box-sizing: border-box;
   padding: 8px 12px;
-  border-radius: 10px;
-  border: none;
-  background: rgba(15, 23, 42, 0.025);
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: #f2f4f7;
+
+  :global(html[data-theme="dark"]) & {
+    background: #202023;
+    border-color: rgba(255, 255, 255, 0.07);
+  }
 }
 
 /* Mobile: hide the list scrollbar. Process summary and insets keep the text
@@ -1638,7 +1648,7 @@
   padding: 0;
   border: none;
   background: transparent;
-  color: var(--fn-text-tertiary);
+  color: var(--fn-text-secondary);
   font-size: 13px;
   line-height: 1.4;
   cursor: pointer;
@@ -1646,7 +1656,7 @@
   transition: color 0.15s ease;
 
   &:hover {
-    color: var(--fn-text-secondary);
+    color: var(--fn-text-primary);
   }
 }
 
@@ -1824,7 +1834,7 @@
 
 /* ---------- Message timestamp & usage ---------- */
 .msgTime {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--fn-text-quaternary);
   margin-top: 0;
   padding: 0;
@@ -1846,12 +1856,13 @@
   flex-wrap: wrap;
   margin-top: 6px;
   padding: 0 4px;
-  opacity: 0.5;
-  font-size: 10px;
+  opacity: 1;
+  font-size: 11px;
+  color: var(--fn-text-quaternary);
   transition: opacity 0.2s;
 
   .messageBubble:hover & {
-    opacity: 0.9;
+    opacity: 1;
   }
 }
 
@@ -1861,7 +1872,7 @@
 }
 
 .msgUsage {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--fn-text-quaternary);
   user-select: none;
 }
