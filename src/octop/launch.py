@@ -15,6 +15,7 @@ from typing import Any
 from octop.infra.desktop import desktop_shell_enabled, shell_shutdown_stdin_enabled
 from octop.infra.server import OctopServer
 from octop.infra.utils.accept_errors import coalesce_accept_errors
+from octop.infra.utils.log_redact import install_access_log_redaction
 
 logger = logging.getLogger(__name__)
 
@@ -256,6 +257,9 @@ async def run_foreground(
             timeout_graceful_shutdown=_UVICORN_GRACEFUL_SHUTDOWN_TIMEOUT,
         )
         servers.append(_build_uvicorn_server(uvicorn, single_config, on_signal=_request_exit))
+
+    # After uvicorn.Config(), whose dictConfig would otherwise run after us.
+    install_access_log_redaction()
 
     from octop.infra.agents.memory.slim_control import MemorySlimControl
 

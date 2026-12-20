@@ -270,6 +270,7 @@ class UserManager:
         provider_id: int,
         subject: str,
         claims: dict[str, Any],
+        refresh_display_name: bool = False,
     ) -> User:
         async with self._lock:
             row = self._services.user_repo.get_by_sso(provider_id, subject)
@@ -338,9 +339,11 @@ class UserManager:
                 email_owner = self._services.user_repo.get_by_email(email)
                 if email_owner is not None and email_owner.id != row.id:
                     email = None
+            new_display_name = display_name if refresh_display_name else None
             self._services.user_repo.update_sso_profile(
                 row.id,
                 email=email,
+                display_name=new_display_name,
             )
             cached_user = self._users.get(row.username)
             if cached_user is None:
@@ -348,12 +351,14 @@ class UserManager:
                     id=row.id,
                     username=row.username,
                     role=self._present_role(str(row.role)),
-                    display_name=row.display_name,
+                    display_name=new_display_name or row.display_name,
                     locale=normalize_locale(row.locale),
                     permissions=list(row.permissions),
                 )
                 self._users[row.username] = user
                 return user
+            if new_display_name is not None:
+                cached_user.display_name = new_display_name
             return cached_user
 
     async def bind_sso_identity(

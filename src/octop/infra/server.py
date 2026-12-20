@@ -42,6 +42,7 @@ from octop.infra.utils.process_resources import ensure_nofile_limit
 if TYPE_CHECKING:
     from octop.infra.auth.ldap.service import LdapAuthService
     from octop.infra.auth.ldap.throttle import LdapBindThrottle
+    from octop.infra.auth.sso.gl import GlSsoService
     from octop.infra.auth.sso.service import SsoService
     from octop.infra.db.services import SharedServices
     from octop.infra.history.trajectory.service import TrajectoryService
@@ -334,6 +335,7 @@ class OctopServer:
         self.cluster_active_theme: str | None = None
         self._theme_sync_task: asyncio.Task[None] | None = None
         self._sso_service: SsoService | None = None
+        self._gl_sso_service: GlSsoService | None = None
         self._ldap_service: LdapAuthService | None = None
         self._ldap_bind_throttle: LdapBindThrottle | None = None
         self._ldap_bind_throttle_services: SharedServices | None = None
@@ -357,6 +359,21 @@ class OctopServer:
         ):
             self._sso_service = SsoServiceCls(self.services, self.user_manager)
         return self._sso_service
+
+    @property
+    def gl_sso_service(self) -> GlSsoService:
+        """Global League ticket SSO bound to the current services and user manager."""
+        from octop.infra.auth.sso.gl import GlSsoService as GlSsoServiceCls  # noqa: PLC0415
+
+        if self.services is None or self.user_manager is None:
+            raise RuntimeError("GL SSO service requires a started server with user manager")
+        if (
+            self._gl_sso_service is None
+            or getattr(self._gl_sso_service, "_services", None) is not self.services
+            or getattr(self._gl_sso_service, "_user_manager", None) is not self.user_manager
+        ):
+            self._gl_sso_service = GlSsoServiceCls(self.services, self.user_manager)
+        return self._gl_sso_service
 
     @property
     def ldap_service(self) -> LdapAuthService:

@@ -474,6 +474,43 @@ def env_bind_overrides() -> tuple[str | None, int | None]:
     return host, port
 
 
+@dataclass(frozen=True)
+class GlSsoConfig:
+    """Global League ticket SSO settings, read only from ``GL_SSO_*`` env vars."""
+
+    app_id: str = ""
+    app_secret: str = field(default="", repr=False)
+    authorize_url: str = ""
+    verify_url: str = ""
+    base_url: str = ""
+    callback_url: str = ""
+    mock_enabled: bool = False
+
+    @property
+    def is_configured(self) -> bool:
+        if self.mock_enabled:
+            return True
+        return all((self.app_id, self.app_secret, self.authorize_url, self.verify_url))
+
+
+def load_gl_sso_config() -> GlSsoConfig:
+    """Read ``GL_SSO_*`` on every call so secrets are never persisted to config.json."""
+
+    def text(name: str) -> str:
+        return os.environ.get(name, "").strip()
+
+    mock_raw = os.environ.get("GL_SSO_MOCK_ENABLED", "")
+    return GlSsoConfig(
+        app_id=text("GL_SSO_APP_ID"),
+        app_secret=text("GL_SSO_APP_SECRET"),
+        authorize_url=text("GL_SSO_AUTHORIZE_URL"),
+        verify_url=text("GL_SSO_VERIFY_URL"),
+        base_url=text("GL_SSO_BASE_URL").rstrip("/"),
+        callback_url=text("GL_SSO_CALLBACK_URL"),
+        mock_enabled=_coerce_bool("GL_SSO_MOCK_ENABLED", mock_raw, False) if mock_raw else False,
+    )
+
+
 _LOG_LEVELS = frozenset({"debug", "info", "warning", "error"})
 
 

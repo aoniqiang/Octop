@@ -67,6 +67,11 @@ async def exchange_login_code_response(code: str, server: Any) -> dict[str, Any]
         user = await _service(server).exchange_login_code(code)
     except ValueError as exc:
         raise _bad_request(exc) from exc
+    return login_token_response(user, server)
+
+
+def login_token_response(user: Any, server: Any) -> dict[str, Any]:
+    """Standard JWT login response for a user who already proved identity via SSO."""
     secret = server.services.secret_repo.get("jwt")
     ttl = server.services.config.access_token_ttl_seconds
     row = server.services.user_repo.get(user.id)

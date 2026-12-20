@@ -326,6 +326,12 @@ export default defineConfig(({ mode }) => {
           // Only proxy API websockets — do not steal Vite's HMR upgrade on `/`.
           ws: true,
         },
+        // GL SSO routes sit at the site root, outside /api.
+        "/sso": {
+          target: `http://127.0.0.1:${apiPort}`,
+          changeOrigin: true,
+          xfwd: true,
+        },
       },
     },
     optimizeDeps: {

@@ -41,3 +41,32 @@ def delete_sso_state_cookie(response: Response, request: Request) -> None:
 
 def cookie_state(request: Request) -> str | None:
     return request.cookies.get(SSO_STATE_COOKIE)
+
+
+GL_STATE_COOKIE = "octop_gl_state"
+GL_SESSION_COOKIE = "octop_gl_session"
+GL_COOKIE_PATH = "/sso"
+GL_STATE_TTL_SECONDS = 300
+GL_SESSION_TTL_SECONDS = 60
+
+
+def set_gl_cookie(response: Response, request: Request, name: str, value: str, ttl: int) -> None:
+    response.set_cookie(
+        name,
+        value,
+        max_age=ttl,
+        path=GL_COOKIE_PATH,
+        httponly=True,
+        secure=request_is_https(request),
+        samesite="lax",
+    )
+
+
+def delete_gl_cookie(response: Response, request: Request, name: str) -> None:
+    response.delete_cookie(
+        name,
+        path=GL_COOKIE_PATH,
+        httponly=True,
+        secure=request_is_https(request),
+        samesite="lax",
+    )

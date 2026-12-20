@@ -7449,6 +7449,25 @@
       "failed": "无法完成单点登录",
       "backToLogin": "返回登录"
     },
+    "glSso": {
+      "button": "GL 统一登录",
+      "title": "正在完成 GL 统一登录",
+      "loading": "正在登录…",
+      "failed": "无法完成 GL 统一登录，请返回 Global League 重新点击入口。",
+      "backToLogin": "返回登录"
+    },
+    "glSsoError": {
+      "not_configured": "GL 统一登录尚未配置。",
+      "state": "登录链接已过期或在其他浏览器中打开，请返回 Global League 重新点击入口。",
+      "bad_request": "登录请求不完整，请返回 Global League 重新点击入口。",
+      "credentials": "Global League 拒绝了本应用的凭证，请联系管理员。",
+      "forbidden": "您的 Global League 账号已停用或无访问权限，请联系管理员。",
+      "ticket_invalid": "登录票据无效、已过期或已被使用，请返回 Global League 重新点击入口。",
+      "unavailable": "Global League 服务暂时不可用，请稍后从入口重试。",
+      "verify_failed": "Global League 返回了无法识别的响应，请稍后重试。",
+      "disabled": "您在本系统的账号已被停用，请联系管理员。",
+      "generic": "GL 统一登录失败，请返回 Global League 重新点击入口。"
+    },
     "mfaTitle": "两步验证",
     "mfaHint": "请输入身份验证器中的验证码、恢复码，或使用通行密钥。",
     "mfaTotp": "身份验证器验证码",

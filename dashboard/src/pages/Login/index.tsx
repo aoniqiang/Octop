@@ -24,6 +24,7 @@ import {
   type MfaMethod,
   type OauthProviderStatus,
 } from "../../api/modules/auth";
+import { glSsoApi, glSsoUrl } from "../../api/modules/sso";
 import { apiErrorMessage } from "../../utils/apiError";
 import { brand } from "../../brand.config";
 import { publicUrl } from "../../utils/publicUrl";
@@ -134,6 +135,7 @@ export default function LoginPage() {
   const [providers, setProviders] = useState<OauthProviderStatus[]>([]);
   const [ldap, setLdap] = useState<LdapStatus | null>(null);
   const [ssoLoadingKind, setSsoLoadingKind] = useState<string | null>(null);
+  const [glSsoEnabled, setGlSsoEnabled] = useState(false);
   const [captchaReady, setCaptchaReady] = useState(false);
   const [captchaResetKey, setCaptchaResetKey] = useState(0);
   const [showForgotHelp, setShowForgotHelp] = useState(false);
@@ -222,6 +224,12 @@ export default function LoginPage() {
             }
           })
           .catch(() => {});
+        glSsoApi
+          .getStatus()
+          .then((next) => {
+            if (!cancelled) setGlSsoEnabled(next.enabled);
+          })
+          .catch(() => {});
         authApi
           .getLdapStatus()
           .then((next) => {
@@ -262,6 +270,17 @@ export default function LoginPage() {
     message.error(
       t(`login.oidcError.${code}`, {
         defaultValue: t("login.oidcError.generic"),
+      }),
+    );
+    navigate("/login", { replace: true });
+  }, [navigate, searchParams, t]);
+
+  useEffect(() => {
+    const code = searchParams.get("sso_error");
+    if (!code) return;
+    message.error(
+      t(`login.glSsoError.${code}`, {
+        defaultValue: t("login.glSsoError.generic"),
       }),
     );
     navigate("/login", { replace: true });
@@ -407,6 +426,14 @@ export default function LoginPage() {
       message.error(apiErrorMessage(err, t("login.oidcStartFailed"), t));
       setSsoLoadingKind(null);
     }
+  };
+
+  const onGlSso = () => {
+    setSsoLoadingKind("gl");
+    setRememberLoginPreference(remember);
+    window.location.href = `${glSsoUrl("/start")}?${new URLSearchParams({
+      redirect: "/chat",
+    })}`;
   };
 
   const handleLocalAccount = async () => {
@@ -849,7 +876,7 @@ export default function LoginPage() {
           )
         ) : null}
 
-        {(showCreateLocal || providers.length > 0) && (
+        {(showCreateLocal || providers.length > 0 || glSsoEnabled) && (
           <div
             style={{
               width: "100%",
@@ -911,6 +938,20 @@ export default function LoginPage() {
               </Button>
             ))}
           </>
+        )}
+
+        {glSsoEnabled && (
+          <Button
+            size="large"
+            block
+            data-testid="login-gl-sso"
+            icon={<KeyRound size={18} />}
+            loading={ssoLoadingKind === "gl"}
+            onClick={onGlSso}
+            style={{ borderRadius: 6, height: 44, fontWeight: 600 }}
+          >
+            {t("login.glSso.button")}
+          </Button>
         )}
         </div>
       </div>

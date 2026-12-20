@@ -1,4 +1,40 @@
 import { request } from "../request";
+import { responseError } from "../responseError";
+import { routerBasename } from "../../utils/publicUrl";
+import type { LoginResponse } from "./auth";
+
+export interface GlSsoStatus {
+  enabled: boolean;
+  mock: boolean;
+}
+
+/** GL SSO lives at the site root (/sso/*), outside /api, and must stay same-origin. */
+export function glSsoUrl(path: string): string {
+  return `${routerBasename() || ""}/sso${path}`;
+}
+
+async function glSsoFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const response = await fetch(glSsoUrl(path), {
+    ...init,
+    credentials: "same-origin",
+    headers: { Accept: "application/json" },
+  });
+  if (!response.ok) throw await responseError(response);
+  return (await response.json()) as T;
+}
+
+export const glSsoApi = {
+  getStatus(): Promise<GlSsoStatus> {
+    return glSsoFetch<GlSsoStatus>("/status");
+  },
+  /** Consume the one-time HttpOnly handoff cookie set by /sso/callback. */
+  async createSession(): Promise<LoginResponse> {
+    const raw = await glSsoFetch<Omit<LoginResponse, "token">>("/session", {
+      method: "POST",
+    });
+    return { ...raw, token: raw.access_token };
+  },
+};
 
 export interface OidcConfig {
   enabled: boolean;

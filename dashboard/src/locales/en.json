@@ -7449,6 +7449,25 @@
       "failed": "Could not complete single sign-on",
       "backToLogin": "Back to sign in"
     },
+    "glSso": {
+      "button": "Sign in with Global League",
+      "title": "Completing Global League sign-in",
+      "loading": "Signing you in…",
+      "failed": "Could not complete Global League sign-in. Go back to Global League and open the entry again.",
+      "backToLogin": "Back to sign in"
+    },
+    "glSsoError": {
+      "not_configured": "Global League sign-in is not configured.",
+      "state": "The sign-in link has expired or was opened in another browser. Go back to Global League and open the entry again.",
+      "bad_request": "The sign-in request was incomplete. Go back to Global League and open the entry again.",
+      "credentials": "Global League rejected this application's credentials. Contact your administrator.",
+      "forbidden": "Your Global League account is disabled or has no access. Contact your administrator.",
+      "ticket_invalid": "The sign-in ticket is invalid, expired, or already used. Go back to Global League and open the entry again.",
+      "unavailable": "Global League is temporarily unavailable. Try again from the entry later.",
+      "verify_failed": "Global League returned an unexpected response. Try again later.",
+      "disabled": "Your account here has been disabled. Contact your administrator.",
+      "generic": "Global League sign-in failed. Go back to Global League and open the entry again."
+    },
     "mfaTitle": "Two-factor authentication",
     "mfaHint": "Enter a code from your authenticator app, a recovery code, or use a passkey.",
     "mfaTotp": "Authenticator code",
