@@ -100,7 +100,7 @@ async def test_admin_patch_provider_updates_display_name_keeping_immutable_name(
     result = await admin_patch_provider(
         1,
         ProviderPatchBody(display_name="OpenAI Primary"),
-        _=None,
+        user=SimpleNamespace(id=1, username="admin", role="super_admin", is_admin=True, permissions=[]),
         server=server,
     )
     assert result["name"] == "openai-prod"
@@ -113,7 +113,7 @@ async def test_admin_patch_provider_updates_display_name_keeping_immutable_name(
     cleared = await admin_patch_provider(
         1,
         ProviderPatchBody(display_name=None),
-        _=None,
+        user=SimpleNamespace(id=1, username="admin", role="super_admin", is_admin=True, permissions=[]),
         server=server,
     )
     assert cleared["name"] == "openai-prod"

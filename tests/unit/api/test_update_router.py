@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import asyncio
 import time
 from typing import Any
@@ -47,6 +49,7 @@ async def test_update_status_reprobes_after_cache_ttl(
         return payload
 
     monkeypatch.setattr(update_router, "_build_status", fake_build)
+    monkeypatch.setattr(update_router, "get_local_version", lambda: "1.0.0")
 
     server = _settings_server()
     first = await update_router.update_status(_=None, server=server)
@@ -62,6 +65,43 @@ async def test_update_status_reprobes_after_cache_ttl(
     third = await update_router.update_status(_=None, server=server)
     assert third["has_update"] is True
     assert builds == 2
+
+
+@pytest.mark.asyncio
+async def test_cached_status_reports_live_installed_version(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """After an in-place upgrade the PyPI cache may still say 1.0.2.
+
+    The status payload must report the package that is actually installed, or
+    the dashboard keeps offering 1.0.3b12 while upgrade validation rejects it
+    as already installed.
+    """
+    update_store.cache_status(
+        {
+            "current_version": "1.0.2",
+            "latest_version": "1.0.3b12",
+            "latest_any": "1.0.3b12",
+            "latest_stable": "1.0.2",
+            "has_update": True,
+            "is_editable": False,
+            "service_mode": None,
+            "error": None,
+            "last_check_time": "2026-12-11T00:00:00Z",
+            "release_notes": "notes",
+            "stable_only": False,
+            "latest_is_prerelease": True,
+        }
+    )
+    monkeypatch.setattr(update_router, "get_local_version", lambda: "1.0.3b12")
+    monkeypatch.setattr(update_router, "get_editable_path", lambda: None)
+
+    status = await update_router.update_status(_=None, server=_settings_server(False))
+
+    assert status["current_version"] == "1.0.3b12"
+    assert status["latest_version"] == "1.0.3b12"
+    assert status["has_update"] is False
+    assert status["release_notes"] is None
 
 
 @pytest.mark.asyncio
@@ -88,7 +128,7 @@ async def test_restart_endpoint_schedules_background_restart(
     from fastapi import BackgroundTasks
 
     bg = BackgroundTasks()
-    result = await update_router.restart_service_endpoint(bg, _=None)
+    result = await update_router.restart_service_endpoint(bg, user=SimpleNamespace(id=1, username="admin", role="super_admin", is_admin=True, permissions=[]))
 
     assert result == {"status": "restarting", "service_mode": "systemd"}
     assert restarted == []
@@ -130,7 +170,7 @@ async def test_restart_endpoint_launchd_uses_self_restart(
     from fastapi import BackgroundTasks
 
     bg = BackgroundTasks()
-    result = await update_router.restart_service_endpoint(bg, _=None)
+    result = await update_router.restart_service_endpoint(bg, user=SimpleNamespace(id=1, username="admin", role="super_admin", is_admin=True, permissions=[]))
 
     assert result == {"status": "restarting", "service_mode": "launchd"}
     for task in bg.tasks:
@@ -165,7 +205,7 @@ async def test_restart_endpoint_rejects_when_service_not_installed(
 
     bg = BackgroundTasks()
     with pytest.raises(OctopError) as exc_info:
-        await update_router.restart_service_endpoint(bg, _=None)
+        await update_router.restart_service_endpoint(bg, user=SimpleNamespace(id=1, username="admin", role="super_admin", is_admin=True, permissions=[]))
 
     assert exc_info.value.code == ErrorCode.INTERNAL_ERROR
     assert restarted == []
@@ -188,7 +228,7 @@ async def test_restart_endpoint_desktop_schedules_process_exec(
 
     fake_server = object()
     bg = BackgroundTasks()
-    result = await update_router.restart_service_endpoint(bg, server=fake_server, _=None)
+    result = await update_router.restart_service_endpoint(bg, server=fake_server, user=SimpleNamespace(id=1, username="admin", role="super_admin", is_admin=True, permissions=[]))
 
     assert result == {"status": "restarting", "service_mode": "desktop"}
     assert received == []
@@ -664,3 +704,23 @@ async def test_upgrade_worker_falls_back_to_pinned_version(
     assert stored is not None
     assert stored.status == UpgradeTaskStatus.COMPLETE
     assert stored.new_version == "0.9.33"
+
+
+@pytest.mark.asyncio
+async def test_upgrade_worker_clears_cached_status_after_install(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    update_store.cache_status({"current_version": "1.0.2", "latest_version": "1.0.3b12"})
+    monkeypatch.setattr(
+        update_router,
+        "run_upgrade",
+        lambda verbose=False, allow_prerelease=False, version=None, locale="zh": UpgradeResult(
+            success=True,
+            installed_version="1.0.3b12",
+        ),
+    )
+
+    task = await create_task()
+    await update_router._upgrade_worker(task.task_id, version="1.0.3b12")
+
+    assert update_store.get_cached_status() is None

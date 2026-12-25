@@ -235,6 +235,7 @@ export function PresetProviderModal({
     if (!key) {
       return { ok: false, error: t("models.pleaseEnterApiKey") };
     }
+    const model = draftModels.find((m) => m.id === modelId);
     return testProviderDraft({
       name: values.name.trim(),
       kind: preset.protocol,
@@ -243,9 +244,8 @@ export function PresetProviderModal({
       model_id: modelId,
       api_mode: apiMode,
       api_fallback: apiFallback,
-      embedding:
-        embeddingLane ||
-        isEmbeddingModel(draftModels.find((m) => m.id === modelId)),
+      embedding: embeddingLane || isEmbeddingModel(model),
+      rerank: isRerankModel(model ?? { id: modelId }),
     });
   };
 
@@ -463,26 +463,26 @@ export function PresetProviderModal({
           </Form>
 
           {canWriteSecrets ? (
-          <div style={{ marginBottom: 16 }}>
-            <Button
-              icon={<Zap size={14} />}
-              loading={testing}
-              onClick={() => void handleTest()}
-            >
-              {t("models.testConnection")}
-            </Button>
-            <Button
-              icon={<Download size={14} />}
-              loading={fetchingModels}
-              onClick={() => void handleFetchModels()}
-              style={{ marginLeft: 8 }}
-            >
-              {t("models.fetchModels")}
-            </Button>
-            {preset.protocol === "openai" && !embeddingLane ? (
-              <TestStreamHint />
-            ) : null}
-          </div>
+            <div style={{ marginBottom: 16 }}>
+              <Button
+                icon={<Zap size={14} />}
+                loading={testing}
+                onClick={() => void handleTest()}
+              >
+                {t("models.testConnection")}
+              </Button>
+              <Button
+                icon={<Download size={14} />}
+                loading={fetchingModels}
+                onClick={() => void handleFetchModels()}
+                style={{ marginLeft: 8 }}
+              >
+                {t("models.fetchModels")}
+              </Button>
+              {preset.protocol === "openai" && !embeddingLane ? (
+                <TestStreamHint />
+              ) : null}
+            </div>
           ) : null}
 
           <Divider orientation="left" style={{ fontSize: 13 }}>

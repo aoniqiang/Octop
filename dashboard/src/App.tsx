@@ -24,6 +24,7 @@ import { AntdAppProvider } from "./components/AntdAppProvider";
 import { popupLayer } from "./utils/overlayLayers";
 import GlobalErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider, useTheme } from "./context/ThemeContext";
+import { useBranding } from "./context/branding";
 import { AgentProvider } from "./context/AgentContext";
 import { LayoutModeProvider } from "./context/LayoutModeContext";
 import { VoiceOutputProvider } from "./context/VoiceOutputContext";
@@ -99,10 +100,11 @@ function ThemedApp() {
     };
   }, [isZh]);
 
-  // Set document title based on current language
+  const pageTitle =
+    useBranding().page_title || t("app.pageTitle", brand.pageTitle);
   useEffect(() => {
-    document.title = t("app.pageTitle", brand.pageTitle);
-  }, [t]);
+    document.title = pageTitle;
+  }, [pageTitle]);
 
   const surface = isDark ? SURFACES.dark : SURFACES.light;
   // Near-ink primary derives a heavy controlOutline; keep a thin soft ring.
@@ -118,117 +120,127 @@ function ThemedApp() {
           primaryShadow: "none" as const,
         };
 
-  const themeConfig = useMemo(() => ({
-    algorithm: isDark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
-    token: {
-      ...antdSurfaceTokens(isDark),
-      ...brandTokens,
-      ...(isMobile
+  const themeConfig = useMemo(
+    () => ({
+      algorithm: isDark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
+      token: {
+        ...antdSurfaceTokens(isDark),
+        ...brandTokens,
+        ...(isMobile
+          ? {
+              fontSize: 15,
+              fontSizeSM: 13,
+              fontSizeLG: 17,
+              fontSizeXL: 22,
+              controlHeight: 36,
+            }
+          : {}),
+      },
+      components: isDark
         ? {
-            fontSize: 15,
-            fontSizeSM: 13,
-            fontSizeLG: 17,
-            fontSizeXL: 22,
-            controlHeight: 36,
+            Modal: {
+              headerBg: "var(--fn-bg-modal)",
+              contentBg: "var(--fn-bg-modal)",
+            },
+            Input: { colorBgBase: surface.bgBase, activeShadow: focusRing },
+            InputNumber: {
+              colorBgBase: surface.bgBase,
+              activeShadow: focusRing,
+            },
+            Select: {
+              colorBgBase: surface.bgBase,
+              selectorBg: surface.bgBase,
+              activeOutlineColor: surface.controlOutline,
+            },
+            DatePicker: {
+              colorBgBase: surface.bgBase,
+              activeShadow: focusRing,
+            },
+            Segmented: { itemSelectedBg: surface.bgElevated },
+            Card: { colorBgContainer: surface.bgCard },
+            Tooltip: { colorBgSpotlight: surface.bgTertiary },
+            Button: solidButton,
+            Switch: {
+              colorPrimary: solidButton.colorPrimary,
+              colorPrimaryHover: solidButton.colorPrimaryHover,
+              /* Rose uses soft-white track + dark handle; colored tracks keep a white handle. */
+              handleBg: palette === "rose" ? surface.btnSolidText : "#ffffff",
+            },
+            Tabs: {
+              itemColor: "rgba(255, 255, 255, 0.7)",
+              itemSelectedColor: "rgba(255, 255, 255, 0.9)",
+              itemHoverColor: "rgba(255, 255, 255, 0.9)",
+              itemActiveColor: "rgba(255, 255, 255, 0.9)",
+              inkBarColor: surface.tabInk,
+            },
           }
-        : {}),
-    },
-    components: isDark
-      ? {
-          Modal: {
-            headerBg: "var(--fn-bg-modal)",
-            contentBg: "var(--fn-bg-modal)",
+        : {
+            Input: { activeShadow: focusRing },
+            InputNumber: { activeShadow: focusRing },
+            Select: { activeOutlineColor: surface.controlOutline },
+            DatePicker: { activeShadow: focusRing },
+            Button: solidButton,
+            Switch: {
+              colorPrimary: solidButton.colorPrimary,
+              colorPrimaryHover: solidButton.colorPrimaryHover,
+            },
+            Tabs: {
+              itemColor: "rgba(28, 25, 23, 0.7)",
+              itemSelectedColor: "rgba(28, 25, 23, 0.9)",
+              itemHoverColor: "rgba(28, 25, 23, 0.9)",
+              itemActiveColor: "rgba(28, 25, 23, 0.9)",
+              inkBarColor: surface.tabInk,
+            },
           },
-          Input: { colorBgBase: surface.bgBase, activeShadow: focusRing },
-          InputNumber: { colorBgBase: surface.bgBase, activeShadow: focusRing },
-          Select: {
-            colorBgBase: surface.bgBase,
-            selectorBg: surface.bgBase,
-            activeOutlineColor: surface.controlOutline,
-          },
-          DatePicker: { colorBgBase: surface.bgBase, activeShadow: focusRing },
-          Segmented: { itemSelectedBg: surface.bgElevated },
-          Card: { colorBgContainer: surface.bgCard },
-          Tooltip: { colorBgSpotlight: surface.bgTertiary },
-          Button: solidButton,
-          Switch: {
-            colorPrimary: solidButton.colorPrimary,
-            colorPrimaryHover: solidButton.colorPrimaryHover,
-            /* Rose uses soft-white track + dark handle; colored tracks keep a white handle. */
-            handleBg: palette === "rose" ? surface.btnSolidText : "#ffffff",
-          },
-          Tabs: {
-            itemColor: "rgba(255, 255, 255, 0.7)",
-            itemSelectedColor: "rgba(255, 255, 255, 0.9)",
-            itemHoverColor: "rgba(255, 255, 255, 0.9)",
-            itemActiveColor: "rgba(255, 255, 255, 0.9)",
-            inkBarColor: surface.tabInk,
-          },
-        }
-      : {
-          Input: { activeShadow: focusRing },
-          InputNumber: { activeShadow: focusRing },
-          Select: { activeOutlineColor: surface.controlOutline },
-          DatePicker: { activeShadow: focusRing },
-          Button: solidButton,
-          Switch: {
-            colorPrimary: solidButton.colorPrimary,
-            colorPrimaryHover: solidButton.colorPrimaryHover,
-          },
-          Tabs: {
-            itemColor: "rgba(28, 25, 23, 0.7)",
-            itemSelectedColor: "rgba(28, 25, 23, 0.9)",
-            itemHoverColor: "rgba(28, 25, 23, 0.9)",
-            itemActiveColor: "rgba(28, 25, 23, 0.9)",
-            inkBarColor: surface.tabInk,
-          },
-        },
-  }), [brandTokens, isDark, isMobile, palette]);
+    }),
+    [brandTokens, isDark, isMobile, palette],
+  );
 
   return (
     <>
       <GlobalStyle />
       <ConfigProvider
-      theme={themeConfig}
-      prefixCls="octop"
-      locale={antdLocale}
-      empty={EMPTY_CONFIG}
-      getPopupContainer={popupLayer}
-      spin={{ indicator: <OctopSpinner /> }}
-    >
-      <AntdAppProvider>
-        <DesktopChromeProvider value={desktopChrome}>
-          <PwaUpdatePrompt />
-          {/* Login, setup and invite sit outside MainLayout, so the drag
+        theme={themeConfig}
+        prefixCls="octop"
+        locale={antdLocale}
+        empty={EMPTY_CONFIG}
+        button={{ autoInsertSpace: false }}
+        getPopupContainer={popupLayer}
+        spin={{ indicator: <OctopSpinner /> }}
+      >
+        <AntdAppProvider>
+          <DesktopChromeProvider value={desktopChrome}>
+            <PwaUpdatePrompt />
+            {/* Login, setup and invite sit outside MainLayout, so the drag
               strip has to live above the router, not only inside the shell. */}
-          <DesktopWindowDragBand />
-          <WindowsAppMenu />
-          <Suspense fallback={<BrandLoading viewport />}>
-            <Routes>
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/login/oidc/complete" element={<OidcComplete />} />
-              <Route path="/setup" element={<SetupPage />} />
-              <Route path="/invite" element={<InvitePage />} />
-              <Route path="/share/:shareId" element={<SharePage />} />
-              <Route
-                path="/*"
-                element={
-                  <AuthGuard>
-                    <AgentProvider>
-                      <LayoutModeProvider>
-                        <VoiceOutputProvider>
-                          <MainLayout />
-                        </VoiceOutputProvider>
-                      </LayoutModeProvider>
-                    </AgentProvider>
-                  </AuthGuard>
-                }
-              />
-            </Routes>
-          </Suspense>
-        </DesktopChromeProvider>
-      </AntdAppProvider>
-    </ConfigProvider>
+            <DesktopWindowDragBand />
+            <WindowsAppMenu />
+            <Suspense fallback={<BrandLoading viewport />}>
+              <Routes>
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/login/oidc/complete" element={<OidcComplete />} />
+                <Route path="/setup" element={<SetupPage />} />
+                <Route path="/invite" element={<InvitePage />} />
+                <Route path="/share/:shareId" element={<SharePage />} />
+                <Route
+                  path="/*"
+                  element={
+                    <AuthGuard>
+                      <AgentProvider>
+                        <LayoutModeProvider>
+                          <VoiceOutputProvider>
+                            <MainLayout />
+                          </VoiceOutputProvider>
+                        </LayoutModeProvider>
+                      </AgentProvider>
+                    </AuthGuard>
+                  }
+                />
+              </Routes>
+            </Suspense>
+          </DesktopChromeProvider>
+        </AntdAppProvider>
+      </ConfigProvider>
     </>
   );
 }

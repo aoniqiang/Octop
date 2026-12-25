@@ -1,3 +1,4 @@
+import { brandMark, useBranding } from "../../context/branding";
 import cx from "classnames";
 
 import { brand } from "../../brand.config";
@@ -21,9 +22,10 @@ export function OctopEmptyMascot({
   className,
   size = 160,
 }: OctopEmptyMascotProps) {
-  const src = OCTOP_EMPTY_MASCOT_SRC
-    ? resolvePublicAsset(OCTOP_EMPTY_MASCOT_SRC)
-    : "";
+  const customMark = brandMark(useBranding());
+  const src =
+    customMark ??
+    (OCTOP_EMPTY_MASCOT_SRC ? resolvePublicAsset(OCTOP_EMPTY_MASCOT_SRC) : "");
 
   if (!src) {
     return (
@@ -54,7 +56,10 @@ export function OctopEmptyMascot({
       alt=""
       draggable={false}
       className={cx(styles.mascot, className)}
-      style={size === 160 ? undefined : { width: size, height: size }}
+      style={{
+        ...(size !== 160 && { width: size, height: size }),
+        ...(customMark && { marginTop: 0 }),
+      }}
     />
   );
 }

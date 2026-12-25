@@ -13,7 +13,7 @@ import BootOfflinePanel from "../../components/BootOfflinePanel";
 import { useTheme } from "../../context/ThemeContext";
 import { isNetworkFetchError } from "../../utils/networkError";
 import { brand } from "../../brand.config";
-import { publicUrl } from "../../utils/publicUrl";
+import { useBranding, wordmark } from "../../context/branding";
 import { isDesktopShell } from "../../utils/desktopBridge";
 import DatabaseStep from "./steps/DatabaseStep";
 import PasswordStep from "./steps/PasswordStep";
@@ -38,6 +38,7 @@ const { Text } = Typography;
 export default function SetupPage() {
   const { t, i18n } = useTranslation();
   const { isDark } = useTheme();
+  const branding = useBranding();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const localAccount =
@@ -268,11 +269,7 @@ export default function SetupPage() {
           <div className={styles.wizardHeaderTop}>
             <div className={styles.wizardHeaderBrand}>
               <img
-                src={
-                  isDark
-                    ? publicUrl("logo_horizontal_white.png")
-                    : publicUrl("logo_horizontal_dark.png")
-                }
+                src={wordmark(branding, isDark)}
                 alt={brand.logoAlt}
                 className={styles.wizardHeaderLogo}
               />

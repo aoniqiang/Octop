@@ -115,6 +115,7 @@ export function CustomProviderModal({
     if (!key) {
       return { ok: false, error: t("models.pleaseEnterApiKey") };
     }
+    const model = models.find((m) => m.id === modelId);
     return testProviderDraft({
       name: (values.name || "draft").trim(),
       kind: values.kind,
@@ -123,8 +124,8 @@ export function CustomProviderModal({
       model_id: modelId,
       api_mode: apiMode,
       api_fallback: apiFallback,
-      embedding:
-        embeddingLane || isEmbeddingModel(models.find((m) => m.id === modelId)),
+      embedding: embeddingLane || isEmbeddingModel(model),
+      rerank: isRerankModel(model ?? { id: modelId }),
     });
   };
 
@@ -391,69 +392,69 @@ export function CustomProviderModal({
       </Form>
 
       {canWriteSecrets ? (
-      <div style={{ marginBottom: 16 }}>
-        <Button
-          size="small"
-          icon={<Zap size={12} />}
-          loading={testing}
-          onClick={async () => {
-            try {
-              setTesting(true);
-              const modelId =
-                models.find((m) => m.enabled !== false)?.id || models[0]?.id;
-              if (!modelId) {
-                message.warning(t("models.testDraftNeedModel"));
-                return;
-              }
-              const result = await testDraftModel(
-                modelId,
-                models.find((m) => m.id === modelId)?.api_mode,
-                models.find((m) => m.id === modelId)?.api_fallback,
-              );
-              if (result.ok) {
-                if (result.fallback_used) {
-                  message.warning(t("models.apiFallbackTestUsed"));
+        <div style={{ marginBottom: 16 }}>
+          <Button
+            size="small"
+            icon={<Zap size={12} />}
+            loading={testing}
+            onClick={async () => {
+              try {
+                setTesting(true);
+                const modelId =
+                  models.find((m) => m.enabled !== false)?.id || models[0]?.id;
+                if (!modelId) {
+                  message.warning(t("models.testDraftNeedModel"));
+                  return;
+                }
+                const result = await testDraftModel(
+                  modelId,
+                  models.find((m) => m.id === modelId)?.api_mode,
+                  models.find((m) => m.id === modelId)?.api_fallback,
+                );
+                if (result.ok) {
+                  if (result.fallback_used) {
+                    message.warning(t("models.apiFallbackTestUsed"));
+                  } else {
+                    const latency =
+                      result.latency_ms != null
+                        ? t("models.testConnectionLatency", {
+                            time: result.latency_ms,
+                          })
+                        : "";
+                    message.success(
+                      t("models.testConnectionSuccess", {
+                        name: name || "draft",
+                        latency,
+                      }),
+                    );
+                  }
                 } else {
-                  const latency =
-                    result.latency_ms != null
-                      ? t("models.testConnectionLatency", {
-                          time: result.latency_ms,
-                        })
-                      : "";
-                  message.success(
-                    t("models.testConnectionSuccess", {
-                      name: name || "draft",
-                      latency,
+                  message.error(
+                    t("models.testConnectionFailed", {
+                      error: result.error ?? "unknown",
                     }),
                   );
                 }
-              } else {
-                message.error(
-                  t("models.testConnectionFailed", {
-                    error: result.error ?? "unknown",
-                  }),
-                );
+              } finally {
+                setTesting(false);
               }
-            } finally {
-              setTesting(false);
-            }
-          }}
-        >
-          {t("models.testConnection")}
-        </Button>
-        {kind === "openai" && (
-          <Button
-            size="small"
-            icon={<Download size={12} />}
-            loading={fetchingModels}
-            onClick={() => void handleFetchModels()}
-            style={{ marginLeft: 8 }}
+            }}
           >
-            {t("models.fetchModels")}
+            {t("models.testConnection")}
           </Button>
-        )}
-        {kind === "openai" && !embeddingLane ? <TestStreamHint /> : null}
-      </div>
+          {kind === "openai" && (
+            <Button
+              size="small"
+              icon={<Download size={12} />}
+              loading={fetchingModels}
+              onClick={() => void handleFetchModels()}
+              style={{ marginLeft: 8 }}
+            >
+              {t("models.fetchModels")}
+            </Button>
+          )}
+          {kind === "openai" && !embeddingLane ? <TestStreamHint /> : null}
+        </div>
       ) : null}
 
       <Divider orientation="left" style={{ fontSize: 13 }}>

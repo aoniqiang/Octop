@@ -13,7 +13,7 @@ def _user(is_admin: bool, permissions: list[str] | None = None) -> User:
     return User(
         id=1,
         username="u",
-        role=Role.ADMIN if is_admin else Role.USER,
+        role=Role.SUPER_ADMIN if is_admin else Role.USER,
         display_name=None,
         permissions=permissions or [],
     )

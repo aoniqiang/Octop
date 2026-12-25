@@ -1,3 +1,4 @@
+import { brandMark, useBranding } from "../../context/branding";
 import {
   useCallback,
   useEffect,
@@ -28,10 +29,7 @@ import { preferencesApi } from "../../api/modules/preferences";
 import { useViewUser } from "../../context/RoleContext";
 import { useIsMobile } from "../../hooks/useIsMobile";
 import { navAllowed } from "../../utils/permissions";
-import {
-  MASCOT_PEEK_SRC,
-  resolvePublicAsset,
-} from "../../assets/mascot";
+import { MASCOT_PEEK_SRC, resolvePublicAsset } from "../../assets/mascot";
 import { brand } from "../../brand.config";
 import {
   buildOnboardingSteps,
@@ -55,6 +53,7 @@ const ACTIVE_ATTR = "data-onboarding-active";
 type Phase = "intro" | "tour" | "done";
 
 interface OnboardingGuideProps {
+  onCompleted?: () => void;
   open: boolean;
   onClose: () => void;
 }
@@ -85,9 +84,11 @@ function sidePlacement(step: OnboardingStep): TourStepProps["placement"] {
  * user on the server, so it does not open by itself again.
  */
 export default function OnboardingGuide({
+  onCompleted,
   open,
   onClose,
 }: OnboardingGuideProps) {
+  const customMark = brandMark(useBranding());
   const { t } = useTranslation();
   const navigate = useNavigate();
   const isMobile = useIsMobile();
@@ -111,9 +112,10 @@ export default function OnboardingGuide({
       if (path) navigate(path);
       void preferencesApi
         .patch({ onboarding_completed: true })
+        .then(() => onCompleted?.())
         .catch(() => undefined);
     },
-    [navigate, onClose],
+    [navigate, onClose, onCompleted],
   );
 
   const touring = open && phase === "tour";
@@ -203,11 +205,12 @@ export default function OnboardingGuide({
         className={styles.modal}
       >
         <div className={styles.intro}>
-          {MASCOT_PEEK_SRC ? (
+          {customMark || MASCOT_PEEK_SRC ? (
             <img
-              src={resolvePublicAsset(MASCOT_PEEK_SRC)}
+              src={customMark ?? resolvePublicAsset(MASCOT_PEEK_SRC)}
               alt=""
               className={styles.mascot}
+              style={customMark ? { marginBottom: 8 } : undefined}
               draggable={false}
             />
           ) : (

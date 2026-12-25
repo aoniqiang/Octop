@@ -1,9 +1,7 @@
+import { brandMark, useBranding } from "../../../context/branding";
 import { useTranslation } from "react-i18next";
 import { brand } from "../../../brand.config";
-import {
-  MASCOT_TYPE_SRC,
-  resolvePublicAsset,
-} from "../../../assets/mascot";
+import { MASCOT_TYPE_SRC, resolvePublicAsset } from "../../../assets/mascot";
 import { useElapsedSince } from "../../../hooks/useElapsedSeconds";
 import styles from "../index.module.less";
 
@@ -16,18 +14,22 @@ export default function ThinkingBubble({
   onCancel,
   startedAt,
 }: ThinkingBubbleProps) {
+  const customMark = brandMark(useBranding());
   const { t } = useTranslation();
-  const typingSrc = MASCOT_TYPE_SRC
-    ? resolvePublicAsset(MASCOT_TYPE_SRC)
-    : "";
+  const typingSrc = MASCOT_TYPE_SRC ? resolvePublicAsset(MASCOT_TYPE_SRC) : "";
   const elapsed = useElapsedSince(startedAt);
 
   return (
     <div className={styles.thinkingBubble}>
       <div className={styles.avatarCol}>
         <div className={styles.botAvatar}>
-          {typingSrc ? (
-            <img src={typingSrc} alt="" aria-hidden draggable={false} />
+          {typingSrc || customMark ? (
+            <img
+              src={customMark ?? typingSrc}
+              alt=""
+              aria-hidden
+              draggable={false}
+            />
           ) : (
             <span aria-hidden>{brand.name.slice(0, 1)}</span>
           )}
