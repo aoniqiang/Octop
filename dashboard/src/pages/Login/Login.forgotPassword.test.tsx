@@ -40,6 +40,7 @@ describe("Login forgot-password hint", () => {
     expect(screen.queryByTestId("login-forgot-password")).toBeNull();
     expect(screen.queryByRole("dialog")).toBeNull();
 
+    await user.click(screen.getByRole("tab", { name: "账号登录" }));
     await user.click(screen.getByTestId("login-forgot-password-toggle"));
 
     const dialog = await screen.findByRole("dialog");

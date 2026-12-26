@@ -283,7 +283,6 @@
 
 .navItemRowActive {
   background: var(--fn-sidebar-item-active-bg);
-  box-shadow: inset 3px 0 0 var(--fn-color-brand);
 
   .navItemMain {
     color: var(--fn-sidebar-item-active-text);
@@ -328,7 +327,6 @@
 .collapsedNavBtnActive:hover {
   background: var(--fn-sidebar-item-active-bg);
   color: var(--fn-sidebar-item-active-text);
-  box-shadow: inset 3px 0 0 var(--fn-color-brand);
 }
 
 .collapsedNavBadge {
@@ -378,7 +376,7 @@
   box-sizing: content-box;
 }
 
-/* Version badges shrink before the wordmark does. */
+/* Product name shrinks before the wordmark does. */
 .brandMeta {
   display: flex;
   align-items: center;
@@ -386,6 +384,17 @@
   min-width: 0;
   overflow: hidden;
   flex: 1 1 auto;
+}
+
+.brandName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--fn-text-primary);
 }
 
 /* Logo, version, then the fold control against the rail's right edge. */
@@ -415,8 +424,10 @@
 }
 
 .brandRowCollapsed {
+  flex-direction: column;
   justify-content: center;
-  padding: 10px 0 12px;
+  padding: 10px 0 8px;
+  gap: 4px;
 }
 
 .navFold {
@@ -443,6 +454,10 @@
     outline: 2px solid var(--fn-color-brand);
     outline-offset: 1px;
   }
+}
+
+.navFoldCollapsed {
+  margin-left: 0;
 }
 
 /* Mobile drawer slides in from the left; same opt-out as the rail. */

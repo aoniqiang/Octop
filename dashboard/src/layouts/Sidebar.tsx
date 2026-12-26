@@ -11,8 +11,13 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import AvatarDropdown from "../components/AvatarDropdown";
-import CurrentVersionBadge from "../components/CurrentVersionBadge";
-import { ArrowLeftRight, ChevronDown, PanelLeftClose, X } from "lucide-react";
+import {
+  ArrowLeftRight,
+  ChevronDown,
+  PanelLeftClose,
+  PanelLeftOpen,
+  X,
+} from "lucide-react";
 import cx from "classnames";
 import { useTheme } from "../context/ThemeContext";
 import { useLayoutMode } from "../context/LayoutModeContext";
@@ -596,10 +601,9 @@ export default function Sidebar({
           flexShrink: 0,
         }}
       />
-      {!isRailCollapsed && !isMobile && branding.show_version && (
-        /* Let the version badges shrink without squeezing the wordmark. */
+      {!isRailCollapsed && !isMobile && (
         <div className={styles.brandMeta}>
-          <CurrentVersionBadge isMobile={isMobile} />
+          <span className={styles.brandName}>Global League</span>
         </div>
       )}
     </>
@@ -896,23 +900,27 @@ export default function Sidebar({
     "toggle-nav",
     isMacPlatform(),
   )})`;
-  const navFoldButton = !isRailCollapsed ? (
+  const navFoldButton = (
     <button
       type="button"
-      className={styles.navFold}
+      className={cx(styles.navFold, isRailCollapsed && styles.navFoldCollapsed)}
       onClick={onNavFold ?? onToggle}
       aria-expanded={!collapsed}
       aria-label={navFoldLabel}
       aria-keyshortcuts={railShortcutAria("toggle-nav")}
       title={navFoldHint}
     >
-      <PanelLeftClose size={16} strokeWidth={1.8} aria-hidden />
+      {isRailCollapsed ? (
+        <PanelLeftOpen size={16} strokeWidth={1.8} aria-hidden />
+      ) : (
+        <PanelLeftClose size={16} strokeWidth={1.8} aria-hidden />
+      )}
     </button>
-  ) : null;
+  );
 
   // Desktop: custom sidebar with icon-only collapsed mode.
-  // Expanded: fold control sits in the brand row, right of the version.
-  // Collapsed: the seam's center chevron expands it, so the mark stays clear.
+  // Expanded: fold control sits in the brand row, right of the product name.
+  // Collapsed: expand control sits under the mark so it stays visible.
   return (
     <div className={styles.navRailHost}>
       <div
@@ -946,9 +954,6 @@ export default function Sidebar({
           className={cx(
             styles.brandRow,
             isRailCollapsed && styles.brandRowCollapsed,
-            !isRailCollapsed &&
-              !branding.show_version &&
-              styles.brandRowAligned,
           )}
         >
           {brandInner}

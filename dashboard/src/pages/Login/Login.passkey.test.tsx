@@ -1,4 +1,5 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 
@@ -45,6 +46,9 @@ describe("Login passkey button", () => {
   it("stays hidden until passwordless login is enabled", async () => {
     passkeyStatus.passwordless_login = false;
     renderLogin();
+    await userEvent
+      .setup()
+      .click(screen.getByRole("tab", { name: "账号登录" }));
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 0));
     });
@@ -55,6 +59,9 @@ describe("Login passkey button", () => {
   it("offers passkey sign-in after the setting is turned on", async () => {
     passkeyStatus.passwordless_login = true;
     renderLogin();
+    await userEvent
+      .setup()
+      .click(screen.getByRole("tab", { name: "账号登录" }));
     await waitFor(() => {
       const visible =
         screen.queryByText(signIn) ?? screen.queryByText(httpsHint);

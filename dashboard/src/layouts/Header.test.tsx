@@ -13,10 +13,6 @@ vi.mock("../components/AppVersionBadge", () => ({
   default: () => null,
 }));
 
-vi.mock("../components/CurrentVersionBadge", () => ({
-  default: () => null,
-}));
-
 import Header from "./Header";
 
 describe("Header", () => {
@@ -37,5 +33,10 @@ describe("Header", () => {
   it("renders nothing on desktop", () => {
     const { container } = render(<Header isMobile={false} />);
     expect(container).toBeEmptyDOMElement();
+  });
+
+  it("shows Global League beside the mobile logo", () => {
+    render(<Header isMobile onToggle={() => undefined} />);
+    expect(screen.getByText("Global League")).toBeInTheDocument();
   });
 });

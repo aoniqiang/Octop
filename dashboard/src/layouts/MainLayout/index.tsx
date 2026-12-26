@@ -328,6 +328,7 @@ export default function MainLayout() {
                   expanded={!collapsed}
                   onToggle={handleNavRailToggle}
                   side="end"
+                  showToggle={false}
                   label={
                     collapsed
                       ? t("layout.expandNav", "展开导航栏")

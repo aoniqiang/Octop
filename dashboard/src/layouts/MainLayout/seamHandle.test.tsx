@@ -44,6 +44,7 @@ vi.mock("../../components/RequirePermission", () => ({
 }));
 vi.mock("../../utils/permissions", () => ({
   routeNeedsPermission: () => false,
+  accountTier: () => null,
 }));
 
 vi.mock("../../routes", () => ({
@@ -104,15 +105,13 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("左侧导航接缝", () => {
-  it("竖线中间保留收起按钮，不提供展开对话历史", () => {
+  it("竖线保留，接缝上不提供收起按钮或展开对话历史", () => {
     const { container } = render(<MainLayout />);
 
-    const button = screen.getByRole("button", { name: "收起导航栏" });
-    expect(button).toHaveAttribute("aria-expanded", "true");
-    expect(button.querySelector("svg")?.getAttribute("class")).toContain(
-      "chevron-left",
-    );
     expect(container.querySelector(`.${styles.line}`)).toBeTruthy();
+    expect(
+      screen.queryByRole("button", { name: "收起导航栏" }),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "展开对话历史" }),
     ).not.toBeInTheDocument();
@@ -123,21 +122,19 @@ describe("左侧导航接缝", () => {
     render(<MainLayout />);
 
     expect(
-      screen.getByRole("button", { name: "收起导航栏" }),
-    ).toBeInTheDocument();
+      screen.queryByRole("button", { name: "收起导航栏" }),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "展开对话历史" }),
     ).not.toBeInTheDocument();
   });
 
-  it("导航收起时竖线中间是展开按钮", () => {
+  it("导航收起时接缝上也不放展开按钮", () => {
     localStorage.setItem("octop:sidebar:collapsed", "true");
     render(<MainLayout />);
-    const button = screen.getByRole("button", { name: "展开导航栏" });
-    expect(button).toHaveAttribute("aria-expanded", "false");
-    expect(button.querySelector("svg")?.getAttribute("class")).toContain(
-      "chevron-right",
-    );
+    expect(
+      screen.queryByRole("button", { name: "展开导航栏" }),
+    ).not.toBeInTheDocument();
   });
 
   it("不在对话路由上时不提供展开对话历史", () => {

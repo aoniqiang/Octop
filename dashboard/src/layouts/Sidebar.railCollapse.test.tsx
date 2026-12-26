@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -11,7 +11,6 @@ vi.hoisted(() => {
 });
 import { LayoutModeProvider } from "../context/LayoutModeContext";
 import { LAYOUT_MODE_KEY } from "./layoutModeStorage";
-import { applyBranding, defaultBranding } from "../context/branding";
 import Sidebar from "./Sidebar";
 import styles from "./Sidebar.module.less";
 
@@ -86,29 +85,26 @@ describe("nav rail fold control", () => {
     expect(onNavFold).toHaveBeenCalledTimes(1);
   });
 
-  it("aligns the expanded logo with navigation only when the version is hidden", () => {
+  it("shows Global League beside the expanded logo", () => {
     const { container } = renderSidebar({ collapsed: false });
     const row = container.querySelector<HTMLElement>(`.${styles.brandRow}`)!;
-    const fold = row.lastElementChild;
-    expect(row.querySelector(`.${styles.brandMeta}`)).toBeInTheDocument();
-    try {
-      act(() => applyBranding({ ...defaultBranding, show_version: false }));
-      expect(row).toHaveClass(styles.brandRowAligned);
-      expect(row.querySelector("img")).toHaveClass(styles.wordmark);
-      expect(row.querySelector(`.${styles.brandMeta}`)).toBeNull();
-      expect(row.lastElementChild).toBe(fold);
-    } finally {
-      act(() => applyBranding(defaultBranding));
-    }
-    expect(row).not.toHaveClass(styles.brandRowAligned);
-    expect(row.querySelector(`.${styles.brandMeta}`)).toBeInTheDocument();
+    expect(row.querySelector(`.${styles.brandName}`)).toHaveTextContent(
+      "Global League",
+    );
+    expect(row.lastElementChild).toBe(
+      screen.getByRole("button", { name: "收起导航栏" }),
+    );
   });
 
-  it("does not cover the mark when the rail is collapsed", () => {
-    renderSidebar({ collapsed: true });
-    expect(
-      screen.queryByRole("button", { name: /收起导航栏|展开导航栏/ }),
-    ).not.toBeInTheDocument();
+  it("puts the expand control under the mark when the rail is collapsed", async () => {
+    const onToggle = vi.fn();
+    renderSidebar({ collapsed: true, onToggle });
+    const button = screen.getByRole("button", { name: "展开导航栏" });
+    expect(button.querySelector("svg")?.getAttribute("class")).toContain(
+      "panel-left-open",
+    );
+    await userEvent.setup().click(button);
+    expect(onToggle).toHaveBeenCalledTimes(1);
   });
 
   it("leaves room for the traffic lights", () => {

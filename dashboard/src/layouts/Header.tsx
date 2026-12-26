@@ -2,7 +2,6 @@ import { Layout } from "antd";
 import { Menu as MenuIcon } from "lucide-react";
 import PwaInstallPrompt from "../components/PwaInstallPrompt";
 import AppVersionBadge from "../components/AppVersionBadge";
-import CurrentVersionBadge from "../components/CurrentVersionBadge";
 import { useTheme } from "../context/ThemeContext";
 import { typeSize } from "../utils/mobileTypeScale";
 import { useBranding, wordmark } from "../context/branding";
@@ -23,7 +22,6 @@ interface HeaderProps {
 export default function Header({ onToggle, isMobile }: HeaderProps) {
   const { isDark } = useTheme();
   const branding = useBranding();
-  const centered = !branding.show_version;
 
   if (!isMobile) return null;
 
@@ -38,7 +36,7 @@ export default function Header({ onToggle, isMobile }: HeaderProps) {
       style={{
         height: 36,
         width: "auto",
-        maxWidth: centered ? "100%" : 160,
+        maxWidth: 160,
         objectFit: "contain",
         flexShrink: 0,
         display: "block",
@@ -53,11 +51,7 @@ export default function Header({ onToggle, isMobile }: HeaderProps) {
         height: `calc(var(--fn-header-height) + ${safeTop})`,
         padding: `${safeTop} calc(12px + var(--window-controls-inset-end, 0px)) 0 12px`,
         boxSizing: "border-box",
-        display: centered ? "grid" : "flex",
-        // Reserve equal space on both sides for navigation, update and install.
-        gridTemplateColumns: centered
-          ? "1fr min(160px, 100% - 132px) 1fr"
-          : undefined,
+        display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
         background: "var(--fn-header-bg)",
@@ -97,24 +91,28 @@ export default function Header({ onToggle, isMobile }: HeaderProps) {
             <MenuIcon size={20} strokeWidth={1.8} />
           </button>
         )}
-        {!centered && (
-          <>
-            {logo}
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 4,
-                minWidth: 0,
-              }}
-            >
-              <CurrentVersionBadge isMobile />
-              <AppVersionBadge isMobile />
-            </div>
-          </>
-        )}
+        {logo}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 4,
+            minWidth: 0,
+          }}
+        >
+          <span
+            style={{
+              fontSize: 13,
+              fontWeight: 600,
+              color: "var(--fn-text-primary)",
+              whiteSpace: "nowrap",
+            }}
+          >
+            Global League
+          </span>
+          <AppVersionBadge isMobile />
+        </div>
       </div>
-      {centered && logo}
       <div
         style={{
           display: "flex",
@@ -124,7 +122,6 @@ export default function Header({ onToggle, isMobile }: HeaderProps) {
           flexShrink: 0,
         }}
       >
-        {centered && <AppVersionBadge isMobile />}
         <PwaInstallPrompt compact />
       </div>
     </AntHeader>

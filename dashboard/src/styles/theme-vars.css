@@ -1,6 +1,6 @@
 /* ===================================================================
    Design System – CSS Custom Properties (aligned with designTokens.ts)
-   Default (rose): Stitch light indigo #4F46E5 / dark orange #F97316
+   Default (rose): Stitch light indigo #4F46E5 / dark blue #3B82F6
    Palettes via html[data-palette="rose|crimson|tech|indigo|teal|violet|emerald|slate"]
    Mode via html[data-theme="light|dark"]
    =================================================================== */
@@ -47,7 +47,7 @@ html[data-theme="light"] {
   --fn-bg-warning-light: #fffbeb;
   --fn-bg-info-light: #eef2ff;
   --fn-bg-glass: rgba(255, 255, 255, 0.8);
-  --fn-bg-sidebar: #f8f9fb;
+  --fn-bg-sidebar: #eef1f5;
   --fn-bg-base: #ffffff;
   --fn-bg-page: #f8f9fb;
   --fn-bg-quaternary: rgba(17, 24, 39, 0.03);
@@ -193,8 +193,8 @@ html[data-theme="light"] {
 
   /* ---- Sidebar (Stitch light rail) ---- */
   --fn-sidebar-width: 240px;
-  --fn-sidebar-bg: #f8f9fb;
-  --fn-nav-bg: #f8f9fb;
+  --fn-sidebar-bg: #eef1f5;
+  --fn-nav-bg: #eef1f5;
   --fn-nav-border: #eaecf0;
   --fn-dock-bg: #f8f9fb;
   --fn-btn-solid-bg: #4f46e5;
@@ -253,7 +253,7 @@ html[data-theme="dark"] {
   --fn-bg-container: #18181a;
   --fn-bg-hover: rgba(255, 255, 255, 0.06);
   --fn-bg-active: rgba(255, 255, 255, 0.1);
-  --fn-bg-selected: rgba(249, 115, 22, 0.14);
+  --fn-bg-selected: rgba(59, 130, 246, 0.14);
   --fn-bg-code: #202023;
   --fn-bg-toolbar: #141416;
   --fn-bg-toolbar-hover: #202023;
@@ -261,7 +261,7 @@ html[data-theme="dark"] {
   --fn-bg-success-light: rgba(45, 212, 191, 0.08);
   --fn-bg-danger-light: rgba(248, 113, 113, 0.08);
   --fn-bg-warning-light: rgba(251, 191, 36, 0.08);
-  --fn-bg-info-light: rgba(249, 115, 22, 0.1);
+  --fn-bg-info-light: rgba(59, 130, 246, 0.1);
   --fn-bg-glass: rgba(20, 20, 22, 0.85);
   --fn-bg-sidebar: #141416;
   --fn-bg-base: #18181a;
@@ -283,11 +283,11 @@ html[data-theme="dark"] {
   /* Tab labels: idle / selected (dark counterparts of the light spec) */
   --fn-tab-text: rgba(244, 244, 245, 0.7);
   --fn-tab-text-active: rgba(244, 244, 245, 0.92);
-  --fn-tab-ink: #f97316;
+  --fn-tab-ink: #3b82f6;
   --fn-text-placeholder: #8e8e93;
   --fn-text-disabled: rgba(244, 244, 245, 0.32);
   --fn-text-inverse: #141416;
-  --fn-text-brand: #f97316;
+  --fn-text-brand: #3b82f6;
   --fn-text-danger: #f87171;
   --fn-text-link: var(--fn-text-brand);
   --fn-logo-color: #ffffff;
@@ -299,18 +299,18 @@ html[data-theme="dark"] {
   --fn-border-tertiary: rgba(255, 255, 255, 0.04);
   --fn-border-input: rgba(255, 255, 255, 0.08);
   --fn-border-input-alt: rgba(255, 255, 255, 0.07);
-  --fn-border-focus: #f97316;
+  --fn-border-focus: #3b82f6;
   --fn-border: rgba(255, 255, 255, 0.07);
   --fn-border-color: rgba(255, 255, 255, 0.07);
   --fn-border-strong: rgba(255, 255, 255, 0.12);
   --fn-border-subtle: rgba(255, 255, 255, 0.06);
   --fn-border-success: rgba(45, 212, 191, 0.25);
 
-  /* ---- Brand (Stitch vibrant orange) ---- */
-  --fn-color-brand: #f97316;
-  --fn-color-brand-hover: #ff7700;
+  /* ---- Brand (dark blue) ---- */
+  --fn-color-brand: #3b82f6;
+  --fn-color-brand-hover: #60a5fa;
   --fn-on-brand: #ffffff;
-  --fn-color-brand-soft: #ff7700;
+  --fn-color-brand-soft: #60a5fa;
   --fn-accent: var(--fn-color-brand);
   --fn-primary: var(--fn-color-brand);
   --fn-primary-bg: color-mix(in srgb, var(--fn-color-brand) 16%, transparent);
@@ -321,10 +321,10 @@ html[data-theme="dark"] {
     transparent
   );
   --fn-color-on-brand: #ffffff;
-  --fn-color-brand-bg: rgba(249, 115, 22, 0.14);
-  --fn-color-brand-light: rgba(249, 115, 22, 0.18);
-  --fn-color-brand-shadow: rgba(249, 115, 22, 0.28);
-  --fn-color-brand-glow: rgba(249, 115, 22, 0.12);
+  --fn-color-brand-bg: rgba(59, 130, 246, 0.14);
+  --fn-color-brand-light: rgba(59, 130, 246, 0.18);
+  --fn-color-brand-shadow: rgba(59, 130, 246, 0.28);
+  --fn-color-brand-glow: rgba(59, 130, 246, 0.12);
 
   /* ---- AI message bubble (frosted glass) ---- */
   --fn-assistant-bubble-bg: rgba(255, 255, 255, 0.06);
@@ -346,8 +346,8 @@ html[data-theme="dark"] {
   --fn-color-warning: #fbbf24;
   --fn-color-warning-border: rgba(251, 191, 36, 0.25);
   --fn-color-warning-text: #fbbf24;
-  --fn-color-info: #f97316;
-  --fn-color-info-border: rgba(249, 115, 22, 0.25);
+  --fn-color-info: #3b82f6;
+  --fn-color-info-border: rgba(59, 130, 246, 0.25);
   --fn-color-error: #f87171;
   --fn-color-error-bg: rgba(248, 113, 113, 0.08);
   --fn-color-error-border: rgba(248, 113, 113, 0.25);
@@ -386,15 +386,15 @@ html[data-theme="dark"] {
   --fn-shadow-md: 0 4px 6px rgba(0, 0, 0, 0.35), 0 2px 4px rgba(0, 0, 0, 0.22);
   --fn-shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.35), 0 4px 6px rgba(0, 0, 0, 0.22);
   --fn-shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.4), 0 8px 10px rgba(0, 0, 0, 0.25);
-  --fn-shadow-brand: 0 4px 14px rgba(249, 115, 22, 0.28);
-  --fn-shadow-brand-lg: 0 8px 24px rgba(249, 115, 22, 0.35);
+  --fn-shadow-brand: 0 4px 14px rgba(59, 130, 246, 0.28);
+  --fn-shadow-brand-lg: 0 8px 24px rgba(59, 130, 246, 0.35);
 
   /* ---- Selected row ---- */
-  --fn-row-selected-bg: rgba(249, 115, 22, 0.12);
-  --fn-row-selected-hover: rgba(249, 115, 22, 0.18);
-  --fn-row-selected-alt-bg: rgba(249, 115, 22, 0.1);
-  --fn-row-selected-alt-hover: rgba(249, 115, 22, 0.16);
-  --fn-row-selected-border: #f97316;
+  --fn-row-selected-bg: rgba(59, 130, 246, 0.12);
+  --fn-row-selected-hover: rgba(59, 130, 246, 0.18);
+  --fn-row-selected-alt-bg: rgba(59, 130, 246, 0.1);
+  --fn-row-selected-alt-hover: rgba(59, 130, 246, 0.16);
+  --fn-row-selected-border: #3b82f6;
 
   /* ---- Cards ---- */
   --fn-card-border-normal: rgba(255, 255, 255, 0.08);
@@ -407,8 +407,8 @@ html[data-theme="dark"] {
   --fn-nav-bg: #141416;
   --fn-nav-border: rgba(255, 255, 255, 0.07);
   --fn-dock-bg: #141416;
-  --fn-btn-solid-bg: #f97316;
-  --fn-btn-solid-bg-hover: #ff7700;
+  --fn-btn-solid-bg: #3b82f6;
+  --fn-btn-solid-bg-hover: #60a5fa;
   --fn-btn-solid-text: #ffffff;
   --fn-btn-outline-bg: transparent;
   --fn-btn-outline-bg-hover: rgba(255, 255, 255, 0.06);
@@ -420,9 +420,9 @@ html[data-theme="dark"] {
   --fn-sidebar-item-text: #a1a1aa;
   --fn-sidebar-border: rgba(255, 255, 255, 0.07);
   --fn-sidebar-item-hover: rgba(255, 255, 255, 0.05);
-  --fn-sidebar-item-active-bg: rgba(249, 115, 22, 0.14);
-  --fn-sidebar-item-active: rgba(249, 115, 22, 0.14);
-  --fn-sidebar-item-active-text: #f97316;
+  --fn-sidebar-item-active-bg: rgba(59, 130, 246, 0.14);
+  --fn-sidebar-item-active: rgba(59, 130, 246, 0.14);
+  --fn-sidebar-item-active-text: #3b82f6;
   --fn-sidebar-group-text: #8e8e93;
 
   /* ---- Header ---- */
